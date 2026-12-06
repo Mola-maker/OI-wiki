@@ -52,7 +52,6 @@ const PreviewApp: React.FC = () => {
             controls
             autoPlay
             loop
-            muted
             acknowledgeRemotionLicense
             style={{ width: "100%" }}
           />

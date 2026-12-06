@@ -1,29 +1,44 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 
-export const HOLD = 22;
+export const HOLD = 28;
 export const FPS = 30;
 export const W = 1280;
 export const H = 720;
 
 export const C = {
-  bg: "#10141a",
-  panel: "#1b222c",
-  line: "#314052",
-  text: "#e7eef7",
-  muted: "#93a0b4",
-  gold: "#f0c36a",
-  green: "#3ecf8e",
-  red: "#ef6b5a",
-  blue: "#7eb6ff",
-  violet: "#c4b5fd",
-  ink: "#10141a",
+  bg: "#0e131a",
+  panel: "#171e28",
+  line: "#2c3a4c",
+  text: "#e8eef6",
+  muted: "#8b9bb0",
+  gold: "#e4b15a",
+  green: "#3cbe86",
+  red: "#e06b5c",
+  blue: "#6aa8f5",
+  violet: "#b6a4f5",
+  ink: "#0e131a",
+  paper: "#d7e0ea",
 };
 
 export const font =
   '"WenQuanYi Micro Hei", "Droid Sans Fallback", "Noto Sans CJK SC", sans-serif';
 
 export type Step<T> = { title: string; detail: string; state: T };
+
+export function enter(local: number) {
+  return interpolate(local, [0, 10], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+}
+
+/** Active pieces ease up to full strength. Everything else stays quiet. */
+export function layer(active: boolean, local: number) {
+  const t = enter(local);
+  return active ? 0.58 + 0.42 * t : 0.34;
+}
 
 export function useStep(count: number) {
   const frame = useCurrentFrame();
@@ -41,6 +56,18 @@ export const Stage: React.FC<{
   total: number;
   children: React.ReactNode;
 }> = ({ kicker, title, step, detail, index, total, children }) => {
+  const frame = useCurrentFrame();
+  const local = frame % HOLD;
+  const caption = interpolate(local, [0, 9], [0.62, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const glide = interpolate(local, [0, HOLD - 1], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.quad),
+  });
   return (
     <AbsoluteFill
       style={{
@@ -53,7 +80,7 @@ export const Stage: React.FC<{
     >
       <div
         style={{
-          padding: "28px 40px 8px",
+          padding: "26px 40px 6px",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "flex-end",
@@ -61,28 +88,39 @@ export const Stage: React.FC<{
         }}
       >
         <div>
-          <div style={{ color: C.gold, fontSize: 15, letterSpacing: 1.4 }}>{kicker}</div>
-          <div style={{ fontSize: 32, fontWeight: 700, marginTop: 2 }}>{title}</div>
+          <div style={{ color: C.gold, fontSize: 13, letterSpacing: 1.6 }}>{kicker}</div>
+          <div style={{ fontSize: 30, fontWeight: 700, marginTop: 4, letterSpacing: 0.2 }}>{title}</div>
         </div>
-        <div style={{ color: C.muted, fontSize: 18, flex: "none" }}>
+        <div
+          style={{
+            flex: "none",
+            color: C.gold,
+            fontSize: 15,
+            fontVariantNumeric: "tabular-nums",
+            background: "#243140",
+            borderRadius: 999,
+            padding: "6px 12px",
+          }}
+        >
           {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </div>
       </div>
-      <div style={{ flex: 1, minHeight: 0, padding: "8px 40px 12px" }}>{children}</div>
+      <div style={{ flex: 1, minHeight: 0, padding: "10px 40px 12px" }}>{children}</div>
       <div
         style={{
-          margin: "0 40px 24px",
+          margin: "0 40px 22px",
           background: C.panel,
-          borderRadius: 14,
+          borderRadius: 16,
           padding: "14px 18px 12px",
+          opacity: caption,
         }}
       >
-        <div style={{ fontSize: 20, fontWeight: 700 }}>{step}</div>
-        <div style={{ marginTop: 4, color: C.muted, fontSize: 16, lineHeight: 1.45 }}>{detail}</div>
-        <div style={{ marginTop: 10, height: 4, background: "#2c3644", borderRadius: 99 }}>
+        <div style={{ fontSize: 18, fontWeight: 700 }}>{step}</div>
+        <div style={{ marginTop: 4, color: C.muted, fontSize: 15, lineHeight: 1.5 }}>{detail}</div>
+        <div style={{ marginTop: 10, height: 3, background: C.line, borderRadius: 99 }}>
           <div
             style={{
-              width: `${((index + 1) / total) * 100}%`,
+              width: `${((index + glide) / total) * 100}%`,
               height: "100%",
               background: C.gold,
               borderRadius: 99,
@@ -122,23 +160,23 @@ export function Film<T>({
 }
 
 export const Columns: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ display: "flex", gap: 16, height: "100%", alignItems: "stretch" }}>{children}</div>
+  <div style={{ display: "flex", gap: 18, height: "100%", alignItems: "stretch" }}>{children}</div>
 );
 
 export const Panel: React.FC<{ children: React.ReactNode; width?: number }> = ({
   children,
-  width = 320,
+  width = 300,
 }) => (
   <div
     style={{
       width,
       flex: "none",
       background: C.panel,
-      borderRadius: 14,
-      padding: "14px 16px",
+      borderRadius: 16,
+      padding: "16px 16px",
       overflow: "auto",
-      fontSize: 16,
-      lineHeight: 1.5,
+      fontSize: 15,
+      lineHeight: 1.55,
     }}
   >
     {children}

@@ -18,14 +18,14 @@ import {
   type Cplx,
   type SieveState,
 } from "./algo";
-import { C, Columns, Film, Panel } from "./kit";
+import { C, Columns, Film, Panel, layer } from "./kit";
 
-const cell = (bg: string, text: React.ReactNode, size = 58) => (
+const cell = (bg: string, text: React.ReactNode, size = 58, opacity = 1, hot = false) => (
   <div
     style={{
       width: size,
       height: size,
-      borderRadius: 10,
+      borderRadius: 12,
       background: bg,
       color: "#10141a",
       display: "flex",
@@ -33,6 +33,8 @@ const cell = (bg: string, text: React.ReactNode, size = 58) => (
       justifyContent: "center",
       fontWeight: 700,
       fontSize: size > 50 ? 18 : 15,
+      opacity,
+      boxShadow: hot ? "0 0 0 2px #e4b15a" : "none",
     }}
   >
     {text}
@@ -51,12 +53,18 @@ export const Eratosthenes: React.FC = () => (
     kicker="数论 · 素数筛"
     title="埃拉托斯特尼筛"
     steps={ERATOSTHENES}
-    render={(s) => (
+    render={(s, local) => (
       <Columns>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 64px)", gap: 8, alignContent: "start" }}>
-          {Array.from({ length: s.n }, (_, i) => i + 1).map((i) => (
-            <div key={i}>{cell(s.struck.includes(i) ? C.gold : sieveColor(s.kind[i]), i, 64)}</div>
-          ))}
+          {Array.from({ length: s.n }, (_, i) => i + 1).map((i) => {
+            const hot = s.struck.includes(i) || i === s.current;
+            const dim = s.current > 0;
+            return (
+              <div key={i}>
+                {cell(s.struck.includes(i) ? C.gold : sieveColor(s.kind[i]), i, 64, dim ? layer(hot, local) : 1, hot)}
+              </div>
+            );
+          })}
         </div>
         <Panel>
           <div>当前 i = {s.current > 0 ? s.current : "—"}</div>
@@ -74,14 +82,15 @@ export const LinearSieve: React.FC = () => (
     kicker="数论 · 素数筛"
     title="线性筛"
     steps={LINEAR}
-    render={(s) => (
+    render={(s, local) => (
       <Columns>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 64px)", gap: 8, alignContent: "start" }}>
           {Array.from({ length: s.n - 1 }, (_, k) => k + 2).map((i) => {
             const marked = s.marked.includes(i);
             const prime = s.primes.includes(i);
+            const hot = marked || i === s.i;
             const bg = marked ? C.gold : prime ? C.green : s.notPrime[i] ? C.red : "#d5dde8";
-            return <div key={i}>{cell(bg, i, 64)}</div>;
+            return <div key={i}>{cell(bg, i, 64, layer(hot, local), hot)}</div>;
           })}
         </div>
         <Panel>
@@ -374,7 +383,7 @@ export const Fft: React.FC = () => (
     kicker="多项式 · FFT"
     title="分治与蝶形运算"
     steps={FFT}
-    render={(s) => (
+    render={(s, local) => (
       <div style={{ position: "relative", height: "100%" }}>
         <svg width="100%" height="80" style={{ position: "absolute", left: 0, top: 70 }}>
           {s.active ? (
@@ -383,18 +392,22 @@ export const Fft: React.FC = () => (
               y1={10}
               x2={40 + s.active[1] * 130}
               y2={10}
-              stroke="#f0c36a"
+              stroke="#e4b15a"
               strokeWidth={4}
+              opacity={layer(true, local)}
             />
           ) : null}
         </svg>
         <div style={{ display: "flex", gap: 12, position: "relative" }}>
-          {s.values.map((v, i) => (
-            <div key={i} style={{ width: 118, textAlign: "center" }}>
-              <div style={{ color: C.muted, marginBottom: 8 }}>{s.labels[i]}</div>
-              {cell(s.active && (s.active[0] === i || s.active[1] === i) ? C.gold : "#d5dde8", fmt(v), 72)}
-            </div>
-          ))}
+          {s.values.map((v, i) => {
+            const hot = Boolean(s.active && (s.active[0] === i || s.active[1] === i));
+            return (
+              <div key={i} style={{ width: 118, textAlign: "center" }}>
+                <div style={{ color: C.muted, marginBottom: 8, opacity: s.active ? layer(hot, local) : 1 }}>{s.labels[i]}</div>
+                {cell(hot ? C.gold : "#d5dde8", fmt(v), 72, s.active ? layer(hot, local) : 1, hot)}
+              </div>
+            );
+          })}
         </div>
       </div>
     )}

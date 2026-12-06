@@ -1,7 +1,7 @@
 import React from "react";
 import { BRACKET_BAD, BRACKET_OK, DSU, FOUR, SEGMENT, type BrState } from "./algo";
 import type { Step } from "./kit";
-import { C, Columns, Film, Panel } from "./kit";
+import { C, Columns, Film, Panel, layer } from "./kit";
 
 const BRACKETS: Step<BrState>[] = [
   ...BRACKET_OK.map((step) => ({ ...step, title: `合法 · ${step.title}` })),
@@ -133,14 +133,14 @@ export const SegmentTreeDivide: React.FC = () => (
     kicker="专题 · 线段树分治"
     title="按时间挂对象，再撤销"
     steps={SEGMENT}
-    render={(s) => (
+    render={(s, local) => (
       <svg width={860} height={420}>
         {s.nodes.map((node) => {
           const p = slot(node.l, node.r);
           const hot = s.focus === `${node.l}-${node.r}`;
           return (
-            <g key={`${node.l}-${node.r}`}>
-              <rect x={p.x} y={p.y} width={140} height={72} rx={12} fill={hot ? "#3a3424" : "#1b222c"} stroke={hot ? C.gold : "#314052"} />
+            <g key={`${node.l}-${node.r}`} opacity={layer(hot, local)}>
+              <rect x={p.x} y={p.y} width={140} height={72} rx={12} fill={hot ? "#3a3424" : "#1b222c"} stroke={hot ? C.gold : "#314052"} strokeWidth={hot ? 2 : 1} />
               <text x={p.x + 12} y={p.y + 24} fill="#93a0b4" fontSize={14}>
                 [{node.l}, {node.r}] {s.leaf === node.l && node.l === node.r ? "叶子" : ""}
               </text>

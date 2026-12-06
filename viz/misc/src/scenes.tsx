@@ -1,6 +1,6 @@
 import React from "react";
 import { ANNEAL, CDQ, ENERGY, HILL, JOSEPHUS, MAJORITY, MO, TWO } from "./algo";
-import { C, Columns, Film, Panel } from "./kit";
+import { C, Columns, Film, Panel, layer } from "./kit";
 
 export const Josephus: React.FC = () => (
   <Film
@@ -80,21 +80,21 @@ export const MoAlgorithm: React.FC = () => (
     kicker="杂项 · 莫队"
     title="块排序后移动区间"
     steps={MO}
-    render={(s) => {
-      const active = s.active === null ? null : s.queries[s.order[s.active] ? s.order[s.active] : s.active];
+    render={(s, local) => {
       const q = s.active === null ? null : s.queries[s.active];
       return (
         <div>
           <div style={{ display: "flex", gap: 8 }}>
             {s.a.map((value, i) => {
               const inside = s.r >= s.l && i >= s.l && i <= s.r;
+              const edge = inside && (i === s.l || i === s.r);
               return (
                 <div
                   key={i}
                   style={{
                     width: 64,
                     height: 64,
-                    borderRadius: 10,
+                    borderRadius: 12,
                     background: inside ? C.gold : "#d5dde8",
                     color: "#10141a",
                     display: "flex",
@@ -102,6 +102,8 @@ export const MoAlgorithm: React.FC = () => (
                     justifyContent: "center",
                     fontWeight: 700,
                     fontSize: 22,
+                    opacity: s.r >= s.l ? layer(inside, local) : 1,
+                    boxShadow: edge ? "0 0 0 2px #e8eef6" : "none",
                   }}
                 >
                   {value}
@@ -121,7 +123,6 @@ export const MoAlgorithm: React.FC = () => (
             {s.answers.map((ans, id) => (ans === null ? "" : `#${id}=${ans}`)).filter(Boolean).join("  ") || "还没有"}
           </div>
           <div style={{ marginTop: 8, color: C.muted }}>{q ? `正在服务询问 ${q.id}` : "先排序"}</div>
-          {active ? null : null}
         </div>
       );
     }}
@@ -133,7 +134,7 @@ export const CdqDivide: React.FC = () => (
     kicker="杂项 · CDQ 分治"
     title="三维偏序的跨中点点对"
     steps={CDQ}
-    render={(s) => (
+    render={(s, local) => (
       <Columns>
         <div>
           {s.rows.map((row) => (
@@ -146,6 +147,7 @@ export const CdqDivide: React.FC = () => (
                 marginBottom: 8,
                 borderRadius: 10,
                 background: row.name === s.focus ? "#3a3424" : "#1b222c",
+                opacity: s.focus ? layer(row.name === s.focus, local) : 1,
               }}
             >
               <div style={{ width: 48 }}>{row.name}</div>

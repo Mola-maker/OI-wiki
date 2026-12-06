@@ -13,7 +13,7 @@ import {
   SWEEP,
   type HullState,
 } from "./algo";
-import { C, Columns, Film, Muted, Panel } from "./kit";
+import { C, Columns, Film, Muted, Panel, layer } from "./kit";
 import { Arrow, Dot, Fill, fit, Ring, Rod, Stage2D, Stage3D } from "./world";
 
 function chain(stack: number[], points: { x: number; y: number }[], color: string, radius = 0.04) {
@@ -26,7 +26,7 @@ function chain(stack: number[], points: { x: number; y: number }[], color: strin
   return rods;
 }
 
-function HullView({ state }: { state: HullState }) {
+function HullView({ state, local }: { state: HullState; local: number }) {
   const view = fit(state.points);
   const tone = (i: number) => {
     if (state.popped.includes(i)) return C.red;
@@ -34,12 +34,21 @@ function HullView({ state }: { state: HullState }) {
     if (state.stack.includes(i)) return C.green;
     return "#d5dde8";
   };
+  const hot = (i: number) =>
+    state.popped.includes(i) || i === state.current || state.stack.slice(-2).includes(i);
   return (
     <Columns>
       <Stage2D cx={view.cx} cy={view.cy} zoom={view.zoom}>
         {chain(state.stack, state.points, C.green, 0.045)}
         {state.points.map((p, i) => (
-          <Dot key={p.name} x={p.x} y={p.y} color={tone(i)} r={i === state.current ? 0.16 : 0.12} />
+          <Dot
+            key={p.name}
+            x={p.x}
+            y={p.y}
+            color={tone(i)}
+            r={i === state.current ? 0.16 : 0.12}
+            opacity={layer(hot(i), local)}
+          />
         ))}
       </Stage2D>
       <Panel>
@@ -58,11 +67,21 @@ function HullView({ state }: { state: HullState }) {
 }
 
 export const Andrew: React.FC = () => (
-  <Film kicker="计算几何 · 凸包" title="Andrew 单调链" steps={ANDREW} render={(state) => <HullView state={state} />} />
+  <Film
+    kicker="计算几何 · 凸包"
+    title="Andrew 单调链"
+    steps={ANDREW}
+    render={(state, local) => <HullView state={state} local={local} />}
+  />
 );
 
 export const Graham: React.FC = () => (
-  <Film kicker="计算几何 · 凸包" title="Graham 扫描" steps={GRAHAM} render={(state) => <HullView state={state} />} />
+  <Film
+    kicker="计算几何 · 凸包"
+    title="Graham 扫描"
+    steps={GRAHAM}
+    render={(state, local) => <HullView state={state} local={local} />}
+  />
 );
 
 export const RotatingCalipers: React.FC = () => (
@@ -70,7 +89,7 @@ export const RotatingCalipers: React.FC = () => (
     kicker="计算几何 · 旋转卡壳"
     title="凸包直径"
     steps={CALIPERS}
-    render={(s) => {
+    render={(s, local) => {
       const view = fit(s.hull);
       const n = s.hull.length;
       const a = s.hull[s.edge];
@@ -79,21 +98,48 @@ export const RotatingCalipers: React.FC = () => (
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const len = Math.hypot(dx, dy) || 1;
-      const ux = (dx / len) * 1.4;
-      const uy = (dy / len) * 1.4;
+      const ux = (dx / len) * 0.7;
+      const uy = (dy / len) * 0.7;
       return (
         <Columns>
           <Stage2D cx={view.cx} cy={view.cy} zoom={view.zoom}>
             {s.hull.map((p, i) => {
               const q = s.hull[(i + 1) % n];
-              return <Rod key={p.name} x1={p.x} y1={p.y} x2={q.x} y2={q.y} color="#9aa8ba" />;
+              const edgeHot = i === s.edge;
+              return (
+                <Rod
+                  key={p.name}
+                  x1={p.x}
+                  y1={p.y}
+                  x2={q.x}
+                  y2={q.y}
+                  color={edgeHot ? C.gold : "#9aa8ba"}
+                  r={edgeHot ? 0.055 : 0.03}
+                  opacity={layer(edgeHot, local)}
+                />
+              );
             })}
-            <Rod x1={a.x} y1={a.y} x2={b.x} y2={b.y} color={C.gold} r={0.06} />
-            <Rod x1={j.x - ux} y1={j.y - uy} x2={j.x + ux} y2={j.y + uy} color={C.blue} r={0.045} />
-            <Rod x1={s.hull[s.best[0]].x} y1={s.hull[s.best[0]].y} x2={s.hull[s.best[1]].x} y2={s.hull[s.best[1]].y} color={C.green} r={0.03} />
-            {s.hull.map((p, i) => (
-              <Dot key={p.name} x={p.x} y={p.y} color={i === s.j ? C.blue : C.gold} />
-            ))}
+            <Rod x1={j.x - ux} y1={j.y - uy} x2={j.x + ux} y2={j.y + uy} color={C.blue} r={0.04} opacity={layer(true, local)} />
+            <Rod
+              x1={s.hull[s.best[0]].x}
+              y1={s.hull[s.best[0]].y}
+              x2={s.hull[s.best[1]].x}
+              y2={s.hull[s.best[1]].y}
+              color={C.green}
+              r={0.028}
+            />
+            {s.hull.map((p, i) => {
+              const focus = i === s.j || i === s.edge || i === (s.edge + 1) % n;
+              return (
+                <Dot
+                  key={p.name}
+                  x={p.x}
+                  y={p.y}
+                  color={i === s.j ? C.blue : focus ? C.gold : "#d5dde8"}
+                  opacity={layer(focus, local)}
+                />
+              );
+            })}
           </Stage2D>
           <Panel>
             <div>当前边 {a.name}{b.name}</div>
@@ -172,7 +218,7 @@ export const ClosestPair: React.FC = () => (
     kicker="计算几何 · 最近点对"
     title="分治合并"
     steps={CLOSEST.steps}
-    render={(s) => {
+    render={(s, local) => {
       const view = fit(s.points);
       const strip = new Set(s.strip);
       const pair = new Set(s.pair ?? []);
@@ -199,9 +245,18 @@ export const ClosestPair: React.FC = () => (
                 r={0.04}
               />
             ) : null}
-            {s.points.map((p, i) => (
-              <Dot key={p.name} x={p.x} y={p.y} color={pair.has(i) ? C.green : strip.has(i) ? C.gold : "#d5dde8"} />
-            ))}
+            {s.points.map((p, i) => {
+              const focus = pair.has(i) || strip.has(i) || i === s.focus;
+              return (
+                <Dot
+                  key={p.name}
+                  x={p.x}
+                  y={p.y}
+                  color={pair.has(i) ? C.green : strip.has(i) ? C.gold : "#d5dde8"}
+                  opacity={layer(focus || s.strip.length === 0, local)}
+                />
+              );
+            })}
           </Stage2D>
           <Panel>
             <div>
@@ -227,12 +282,12 @@ export const HalfPlane: React.FC = () => (
     kicker="计算几何 · 半平面交"
     title="S&I 单调队列"
     steps={HALF}
-    render={(s) => {
+    render={(s, local) => {
       const view = fit([{ x: -1, y: -1 }, { x: 7, y: 7 }]);
       const extend = (a: { x: number; y: number }, b: { x: number; y: number }) => {
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        return { x1: a.x - dx * 0.35, y1: a.y - dy * 0.35, x2: b.x + dx * 0.35, y2: b.y + dy * 0.35 };
+        return { x1: a.x - dx * 0.12, y1: a.y - dy * 0.12, x2: b.x + dx * 0.12, y2: b.y + dy * 0.12 };
       };
       return (
         <Columns>
@@ -241,7 +296,15 @@ export const HalfPlane: React.FC = () => (
             {s.lines.map((line) => {
               const e = extend(line.a, line.b);
               const hot = line.name === s.current;
-              return <Rod key={line.name} {...e} color={hot ? C.gold : "#9aa8ba"} r={hot ? 0.05 : 0.03} />;
+              return (
+                <Rod
+                  key={line.name}
+                  {...e}
+                  color={hot ? C.gold : "#9aa8ba"}
+                  r={hot ? 0.055 : 0.028}
+                  opacity={s.current ? layer(hot, local) : 0.85}
+                />
+              );
             })}
             {s.polygon.map((p, i) => (
               <Dot key={i} x={p.x} y={p.y} color={C.green} r={0.1} />
@@ -398,7 +461,14 @@ export const Plane: React.FC = () => (
             {(s.phase === "plane" || s.phase === "on" || s.phase === "off") && (
               <mesh quaternion={q}>
                 <planeGeometry args={[3.2, 3.2]} />
-                <meshStandardMaterial color="#7eb6ff" transparent opacity={0.42} side={THREE.DoubleSide} />
+                <meshStandardMaterial
+                  color="#6aa8f5"
+                  roughness={0.62}
+                  metalness={0.02}
+                  transparent
+                  opacity={0.5}
+                  side={THREE.DoubleSide}
+                />
               </mesh>
             )}
             <Arrow dir={[1, 1, 1]} len={1.7} color={C.gold} />

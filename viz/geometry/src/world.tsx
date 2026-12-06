@@ -3,10 +3,26 @@ import { ThreeCanvas } from "@remotion/three";
 import React, { useMemo } from "react";
 import * as THREE from "three";
 
-export const Dot: React.FC<{ x: number; y: number; color: string; r?: number }> = ({ x, y, color, r = 0.12 }) => (
+const mat = (color: string, opacity = 1) => (
+  <meshStandardMaterial
+    color={color}
+    roughness={0.4}
+    metalness={0.05}
+    transparent={opacity < 0.999}
+    opacity={opacity}
+  />
+);
+
+export const Dot: React.FC<{ x: number; y: number; color: string; r?: number; opacity?: number }> = ({
+  x,
+  y,
+  color,
+  r = 0.12,
+  opacity = 1,
+}) => (
   <mesh position={[x, y, 0.2]}>
-    <sphereGeometry args={[r, 24, 24]} />
-    <meshStandardMaterial color={color} />
+    <sphereGeometry args={[r, 28, 28]} />
+    {mat(color, opacity)}
   </mesh>
 );
 
@@ -17,15 +33,16 @@ export const Rod: React.FC<{
   y2: number;
   color: string;
   r?: number;
-}> = ({ x1, y1, x2, y2, color, r = 0.035 }) => {
+  opacity?: number;
+}> = ({ x1, y1, x2, y2, color, r = 0.035, opacity = 1 }) => {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const len = Math.hypot(dx, dy);
   if (len < 1e-6) return null;
   return (
     <mesh position={[(x1 + x2) / 2, (y1 + y2) / 2, 0]} rotation={[0, 0, Math.atan2(dy, dx) - Math.PI / 2]}>
-      <cylinderGeometry args={[r, r, len, 10]} />
-      <meshStandardMaterial color={color} />
+      <cylinderGeometry args={[r, r, len, 12]} />
+      {mat(color, opacity)}
     </mesh>
   );
 };
@@ -86,8 +103,9 @@ export const Stage2D: React.FC<{
 }> = ({ cx, cy, zoom, children }) => (
   <div style={{ width: 860, height: 460, borderRadius: 16, overflow: "hidden", background: "#171d26" }}>
     <ThreeCanvas width={860} height={460} orthographic camera={{ zoom, position: [0, 0, 30], near: 0.1, far: 80 }}>
-      <ambientLight intensity={0.95} />
-      <directionalLight position={[6, 8, 10]} intensity={0.45} />
+      <ambientLight intensity={0.48} />
+      <hemisphereLight args={["#d7e6f6", "#2a2118", 0.42]} />
+      <directionalLight position={[8, 14, 12]} intensity={0.72} />
       <group position={[-cx, -cy, 0]}>{children}</group>
     </ThreeCanvas>
   </div>
@@ -108,11 +126,11 @@ export const Arrow: React.FC<{ dir: [number, number, number]; len: number; color
     <group quaternion={q}>
       <mesh position={[0, len * 0.38, 0]}>
         <cylinderGeometry args={[0.035, 0.035, len * 0.76, 12]} />
-        <meshStandardMaterial color={color} />
+        {mat(color)}
       </mesh>
       <mesh position={[0, len * 0.86, 0]}>
         <coneGeometry args={[0.1, len * 0.24, 16]} />
-        <meshStandardMaterial color={color} />
+        {mat(color)}
       </mesh>
     </group>
   );
@@ -122,8 +140,10 @@ export const Stage3D: React.FC<{ children: React.ReactNode }> = ({ children }) =
   <div style={{ width: 860, height: 460, borderRadius: 16, overflow: "hidden", background: "#171d26" }}>
     <ThreeCanvas width={860} height={460} camera={{ fov: 42, position: [3.6, -2.2, 2.1], near: 0.1, far: 40 }}>
       <Aim />
-      <ambientLight intensity={0.65} />
-      <directionalLight position={[4, 6, 5]} intensity={1} />
+      <ambientLight intensity={0.42} />
+      <hemisphereLight args={["#e4eef8", "#2a2118", 0.38]} />
+      <directionalLight position={[5, 7, 4]} intensity={0.95} />
+      <directionalLight position={[-4, 2, -3]} intensity={0.28} />
       {children}
     </ThreeCanvas>
   </div>

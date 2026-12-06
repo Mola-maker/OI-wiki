@@ -38,7 +38,7 @@ export const TITLE = "数学";
 export const FPS = 30;
 export const W = 1280;
 export const H = 720;
-export const HOLD = 22;
+export const HOLD = 28;
 
 export type Item = { id: string; title: string; component: FC; steps: number };
 
