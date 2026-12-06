@@ -6,6 +6,9 @@ author: Ir1d, LeoJacob, Xeonacid, greyqz, StudyingFather, Marcythm, minghu6, Bac
 
 ## 前缀函数
 
+??? note "过程可视化"
+    `viz/string` 的 `KmpPi` 用本页最终的线性算法计算 `abcabcd` 与 `aabaaab` 的前缀函数，`KmpSearch` 在 `s + # + t` 上标出出现位置．在该目录执行 `npm install`，再执行 `npm run studio`．
+
 ### 定义
 
 给定一个长度为 $n$ 的字符串 $s$，其 **前缀函数** 被定义为一个长度为 $n$ 的数组 $\pi$．

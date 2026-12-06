@@ -1,0 +1,118 @@
+import { TONE_COLOR } from "./theme";
+import type { Walkthrough } from "./types";
+
+function esc(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function walkthroughToSvg(data: Walkthrough, stepIndex: number): string {
+  const step = data.steps[Math.max(0, Math.min(data.steps.length - 1, stepIndex))];
+  const parts: string[] = [];
+  parts.push(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">`,
+    `<rect width="1280" height="720" fill="#0f1419"/>`,
+    `<text x="36" y="46" fill="#94a3b8" font-size="16" font-family="WenQuanYi Micro Hei, sans-serif">${esc(data.doc)}</text>`,
+    `<text x="36" y="84" fill="#e7eef8" font-size="30" font-weight="700" font-family="WenQuanYi Micro Hei, sans-serif">${esc(data.title)}</text>`,
+    `<text x="1244" y="78" fill="#e7eef8" font-size="18" text-anchor="end" font-family="WenQuanYi Micro Hei, sans-serif">${esc(step.title)}  ${stepIndex + 1}/${data.steps.length}</text>`,
+  );
+  let y = 118;
+  if (step.formula) {
+    parts.push(
+      `<rect x="36" y="${y}" width="1208" height="40" rx="8" fill="#172033"/>`,
+      `<text x="52" y="${y + 26}" fill="#e7eef8" font-size="18" font-family="ui-monospace, Menlo, Consolas, monospace">${esc(step.formula)}</text>`,
+    );
+    y += 54;
+  }
+  for (const ribbon of step.ribbons ?? []) {
+    parts.push(
+      `<text x="36" y="${y + 22}" fill="#cbd5e1" font-size="15" font-family="WenQuanYi Micro Hei, sans-serif">${esc(ribbon.label)}</text>`,
+    );
+    let x = 190;
+    for (const item of ribbon.items) {
+      const color = TONE_COLOR[item.tone ?? "idle"];
+      const w = Math.max(36, item.text.length * 16 + 16);
+      parts.push(
+        `<rect x="${x}" y="${y}" width="${w}" height="36" rx="8" fill="${color}"/>`,
+        `<text x="${x + w / 2}" y="${y + 24}" fill="#f8fafc" font-size="16" text-anchor="middle" font-family="WenQuanYi Micro Hei, sans-serif">${esc(item.text)}</text>`,
+      );
+      x += w + 6;
+      if (x > 1220) {
+        break;
+      }
+    }
+    y += 48;
+  }
+  if (step.table) {
+    const colW = 52;
+    const rowH = 40;
+    let x0 = 150;
+    step.table.colLabels.forEach((label, index) => {
+      parts.push(
+        `<text x="${x0 + index * colW + colW / 2}" y="${y + 16}" fill="#cbd5e1" font-size="13" text-anchor="middle" font-family="WenQuanYi Micro Hei, sans-serif">${esc(label)}</text>`,
+      );
+    });
+    y += 24;
+    step.table.cells.forEach((row, rowIndex) => {
+      parts.push(
+        `<text x="140" y="${y + 26}" fill="#cbd5e1" font-size="14" text-anchor="end" font-family="WenQuanYi Micro Hei, sans-serif">${esc(step.table?.rowLabels[rowIndex] ?? "")}</text>`,
+      );
+      row.forEach((cell, colIndex) => {
+        const x = x0 + colIndex * colW;
+        parts.push(
+          `<rect x="${x}" y="${y}" width="46" height="34" rx="7" fill="${TONE_COLOR[cell.tone]}"/>`,
+          `<text x="${x + 23}" y="${y + 23}" fill="#f8fafc" font-size="16" text-anchor="middle" font-family="WenQuanYi Micro Hei, sans-serif">${esc(cell.text)}</text>`,
+        );
+      });
+      y += rowH;
+    });
+  }
+  if (step.graph) {
+    const nodes = step.graph.nodes;
+    const xs = nodes.map((node) => node.x);
+    const ys = nodes.map((node) => node.y);
+    const minX = Math.min(...xs, -1);
+    const maxX = Math.max(...xs, 1);
+    const minY = Math.min(...ys, -1);
+    const maxY = Math.max(...ys, 1);
+    const left = step.table ? 760 : 80;
+    const top = 160;
+    const width = step.table ? 460 : 1120;
+    const height = 380;
+    const sx = (value: number) => left + ((value - minX) / (maxX - minX || 1)) * width;
+    const sy = (value: number) => top + (1 - (value - minY) / (maxY - minY || 1)) * height;
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    for (const edge of step.graph.edges) {
+      const from = byId.get(edge.from);
+      const to = byId.get(edge.to);
+      if (!from || !to) {
+        continue;
+      }
+      const color = edge.kind === "fail" ? "#fb923c" : edge.kind === "trans" ? "#38bdf8" : "#94a3b8";
+      parts.push(
+        `<line x1="${sx(from.x)}" y1="${sy(from.y)}" x2="${sx(to.x)}" y2="${sy(to.y)}" stroke="${color}" stroke-width="${edge.kind === "fail" ? 2 : 3}"/>`,
+      );
+      if (edge.label) {
+        parts.push(
+          `<text x="${(sx(from.x) + sx(to.x)) / 2}" y="${(sy(from.y) + sy(to.y)) / 2 - 6}" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="WenQuanYi Micro Hei, sans-serif">${esc(edge.label)}</text>`,
+        );
+      }
+    }
+    for (const node of nodes) {
+      parts.push(
+        `<circle cx="${sx(node.x)}" cy="${sy(node.y)}" r="16" fill="${TONE_COLOR[node.tone ?? "base"]}"/>`,
+        `<text x="${sx(node.x)}" y="${sy(node.y) - 22}" fill="#f8fafc" font-size="14" text-anchor="middle" font-family="WenQuanYi Micro Hei, sans-serif">${esc(node.label)}</text>`,
+      );
+    }
+    y = Math.max(y, top + height + 10);
+  }
+  const captionY = Math.min(680, Math.max(y + 28, 640));
+  parts.push(
+    `<text x="36" y="${captionY}" fill="#e7eef8" font-size="18" font-family="WenQuanYi Micro Hei, sans-serif">${esc(step.caption.slice(0, 78))}</text>`,
+    `</svg>`,
+  );
+  return parts.join("");
+}

@@ -11,6 +11,9 @@ author: Ir1d, sshwy, StudyingFather, Marcythm, partychicken, H-J-Granger, Nachtg
 
 在上述例题中，由于每个物体只有两种可能的状态（取与不取），对应二进制中的 $0$ 和 $1$，这类问题便被称为「0-1 背包问题」．
 
+??? note "过程可视化"
+    `viz/dp` 里的 `Knapsack01`、`Knapsack01Roll`、`KnapsackForwardBug`、`KnapsackComplete`、`KnapsackBinary` 按本页的方程逐步演示，包括正序枚举把 0-1 背包做成完全背包的那种错误．在该目录执行 `npm install`，再执行 `npm run studio`．
+
 ## 0-1 背包
 
 ### 解释

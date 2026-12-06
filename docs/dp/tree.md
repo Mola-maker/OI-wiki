@@ -2,6 +2,9 @@ author: aaron20100919
 
 树形 DP，即在树上进行的 DP．由于树固有的递归性质，树形 DP 一般都是递归进行的．
 
+??? note "过程可视化"
+    `viz/dp` 的 `TreeParty` 按「没有上司的舞会」自底向上填 $f(i,0/1)$，`TreeReroot` 演示两次 DFS 的换根．结点用 Three.js 画成三维的树，播放时不需要 Blender．在该目录执行 `npm install`，再执行 `npm run studio`．
+
 ## 基础
 
 以下面这道题为例，介绍一下树形 DP 的一般过程．

@@ -4,6 +4,9 @@
 
 令状态 $f(i,j)$ 表示将下标位置 $i$ 到 $j$ 的所有元素合并能获得的价值的最大值，那么 $f(i,j)=\max\{f(i,k)+f(k+1,j)+cost\}$，$cost$ 为将这两组元素合并起来的价值．
 
+??? note "过程可视化"
+    `viz/dp` 的 `IntervalChain` 演示链上的石子合并，`IntervalRing` 演示把环复制成二倍链之后取 $f(i,i+n-1)$ 的做法．在该目录执行 `npm install`，再执行 `npm run studio`．
+
 ## 性质
 
 区间 DP 有以下特点：

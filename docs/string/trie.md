@@ -2,6 +2,9 @@
 
 字典树，英文名 trie．顾名思义，就是一个像字典一样的树．
 
+??? note "过程可视化"
+    `viz/string` 的 `TrieInsert` 用 Three.js 逐步插入 `caa`、`cat`、`car`、`do`、`dog`，并标出表示 `caa` 的那条路径．播放时不需要 Blender．在该目录执行 `npm install`，再执行 `npm run studio`．
+
 ## 引入
 
 先放一张图：

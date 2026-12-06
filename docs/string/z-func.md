@@ -6,6 +6,9 @@ author: LeoJacob, Marcythm, minghu6
 
 对于一个长度为 $n$ 的字符串 $s$，定义函数 $z[i]$ 表示 $s$ 和 $s[i,n-1]$（即以 $s[i]$ 开头的后缀）的最长公共前缀（LCP）的长度，则 $z$ 被称为 $s$ 的 **Z 函数**．特别地，$z[0] = 0$．
 
+??? note "过程可视化"
+    `viz/string` 的 `ZAlgorithm` 按本页线性算法维护 Z-box，例子是 `aaabaab`．在该目录执行 `npm install`，再执行 `npm run studio`．
+
 国外一般将计算该数组的算法称为 **Z Algorithm**，而国内则称其为 **扩展 KMP**（exKMP）．
 
 这篇文章介绍在 $O(n)$ 时间复杂度内计算 Z 函数的算法以及其各种应用．
