@@ -12,6 +12,10 @@ author: StudyingFather, Backl1ght, countercurrent-time, Ir1d, greyqz, MicDZ, ouu
 
 对于区间 $[l,r]$, 以 $l$ 所在块的编号为第一关键字，$r$ 为第二关键字从小到大排序．
 
+??? note "过程可视化"
+    排序之后怎样挪动区间，见 `viz/misc` 合成 **MoAlgorithm**．$n=8$，块长 $\lceil\sqrt n\rceil=3$，维护的是区间和．四个 `while` 的顺序与上面的代码一致，空区间从 $l=0,r=-1$ 开始．
+
+
 ## 实现
 
 ```cpp

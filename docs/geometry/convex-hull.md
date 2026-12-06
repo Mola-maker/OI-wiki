@@ -110,6 +110,9 @@ $$
 \sum_{i=1}^{\textit{ans}}\left|\overrightarrow{h_ih_{i+1}}\right|
 $$
 
+??? note "过程可视化"
+    Andrew 单调链和 Graham 扫描都可以逐帧看．在 `viz/geometry` 执行 `npm install` 后，用 `npm run studio` 或 `npm run preview` 打开合成 **Andrew**、**Graham**．点集相同．Andrew 先按下凸壳再补上凸壳，右拐或共线（叉积 $\le 0$）就弹栈；Graham 从最低点按极角扫描，只在严格右拐时弹栈．运行时用 Three.js 画点和边，不需要 Blender．
+
 ### Graham 扫描法
 
 #### 性质

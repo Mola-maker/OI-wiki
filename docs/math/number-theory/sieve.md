@@ -8,6 +8,10 @@ author: inkydragon, TravorLZH, YOYO-UIAT, wood3, shuzhouliu, Mr-Python-in-China,
 
 一个自然的想法是对于小于等于 $n$ 的每个数进行一次质数检验．这种暴力的做法显然不能达到最优复杂度．
 
+??? note "过程可视化"
+    埃氏筛与线性筛可以逐帧查看．在仓库 `viz/math` 执行 `npm install`，再用 `npm run studio` 打开合成 **Eratosthenes**、**LinearSieve**，或用 `npm run preview` 打开播放器．埃氏筛取 $n=36$，从 $i^2$ 起以步长 $i$ 划掉倍数；线性筛取 $n=20$，每个合数只被最小质因子标记一次，并在 $i \bmod p=0$ 时 `break`．
+
+
 ### 埃拉托斯特尼筛法
 
 #### 过程
