@@ -145,6 +145,21 @@ author: HeRaNO, JuicyMio, Xeonacid, sailordiary, ouuan, Pig-Eat-Earth
                 self.size[x] += self.size[y]
         ```
 
+## 过程动画
+
+合成 `DsDsu` 先按不压缩的 `pa[find(x)] = find(y)` 把 0、1、2、3 连成链，再沿链 `find(0)` 并做路径压缩；后半换成按节点数合并，`find` 使用参考实现里的压缩写法．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开 `DsDsu`．
+
+![朴素合并后的链，find 正从 0 往上走](./images/viz/DsDsu.png)
+
 ## 参考实现
 
 带有路径压缩、按节点数合并的并查集的完整实现如下所示：

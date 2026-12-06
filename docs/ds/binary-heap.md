@@ -115,6 +115,24 @@ void build_heap_2() {
 
 要是像排序那样的强条件就难说了．
 
+## 过程动画
+
+-   `DsBinaryHeap`：大根堆插入（向上调整）后删除堆顶（与末尾交换，再向下调整）．示例依次插入 3、7、1、8、5．
+-   `DsBinaryHeapBuild`：从 `n/2` 起向下调整，序列为 1、3、2、8、5、4、7．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开 `DsBinaryHeap` 或 `DsBinaryHeapBuild`．
+
+![8 比父亲 3 大，向上交换之后](./images/viz/DsBinaryHeap.png)
+
+![自底向上建堆结束，根是最大值](./images/viz/DsBinaryHeapBuild.png)
+
 ## 应用
 
 ### 对顶堆

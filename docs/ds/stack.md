@@ -133,6 +133,21 @@ cout << st2.top() << endl;
     st.clear()
     ```
 
+## 过程动画
+
+合成 `DsStack` 按上文的数组模拟逐步播放：`st[++*st] = x`、`--*st`（格子里的旧值还在），以及容器里同时有多个元素时的后进先出．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    在 Remotion Studio 中打开 `DsStack`．三维模型是 Blender 导出的 glTF，预览不必安装 Blender．重新导出见 `viz/ds/blender/export.sh`．
+
+![压入 4 之后，栈里自底向上是 5、1、4](./images/viz/DsStack.png)
+
 ## 参考资料
 
 1.  [std::stack - zh.cppreference.com](https://zh.cppreference.com/w/cpp/container/stack)

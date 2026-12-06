@@ -196,6 +196,32 @@ STL 中的 `deque` 容器提供了一众成员函数以供调用．其中较为�
 
 解决假溢出的办法是采用循环的方式来组织存放队列元素的数组，即将数组下标为 0 的位置看做是最后一个位置的后继．（数组下标为 `x` 的元素，它的后继为 `(x + 1) % SIZE`）．这样就形成了循环队列．
 
+## 过程动画
+
+下面几条合成都按上文的操作顺序播放．
+
+-   `DsQueue`：`q[++qr] = x` 与 `ql++`．
+-   `DsQueueTwoStack`：队尾栈 F、队首栈 S，S 为空时把 F 倒过去．
+-   `DsCircularQueue`：后继下标 `(x + 1) % SIZE`．
+-   `DsDeque`：同一对 `ql`、`qr`，两端插入和删除．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开上表里的合成 id．模型来自 `viz/ds/public/models/`，播放不需要 Blender．
+
+![数组模拟队列](./images/viz/DsQueue.png)
+
+![双栈模拟队列，元素从 F 倒进 S](./images/viz/DsQueueTwoStack.png)
+
+![循环队列绕回下标 0](./images/viz/DsCircularQueue.png)
+
+![双端队列的窗口](./images/viz/DsDeque.png)
+
 ## 参考资料
 
 1.  [std::queue - zh.cppreference.com](https://zh.cppreference.com/w/cpp/container/queue)

@@ -84,3 +84,18 @@ Ps. 此处的 "队列" 跟普通队列的一大不同就在于可以从队尾进
     ```cpp
     --8<-- "docs/ds/code/monotonic-queue/monotonic-queue_2.cpp"
     ```
+
+## 过程动画
+
+合成 `DsMonotonicQueue` 按参考代码 `getmin` 的顺序播放正文那张表：序列 `1 3 -1 -3 5 3 6 7`，窗口长度 `k = 3`．队尾在 `a[back] >= a[i]` 时弹出，入队后再丢掉下标 `<= i - k` 的队头．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开 `DsMonotonicQueue`．
+
+![窗口滑到 6 时，队头的 -3 已经出窗](./images/viz/DsMonotonicQueue.png)

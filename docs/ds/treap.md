@@ -404,6 +404,21 @@ int _query_nex(Node *cur, int val) {
 }
 ```
 
+## 过程动画
+
+合成 `DsTreap` 先播放上文左旋图里的指针改写（A 的右儿子改为 D，C 的左儿子改为 A），再用权值 5、8、12 和优先级 10、30、5 做一次会触发左旋的插入．无旋 Treap 还没有单独的合成．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开 `DsTreap`．
+
+![左旋之后 C 成为子树的根](./images/viz/DsTreap.png)
+
 ## 无旋 treap
 
 无旋 treap 的操作方式使得它天生支持维护序列、可持久化等特性．

@@ -34,6 +34,21 @@
 
 例如举例中取出的即栈中的最小值．
 
+## 过程动画
+
+合成 `DsMonotonicStack` 从自顶向下的 `{0, 11, 45, 81}` 出发，按 `while (!empty && top < x) pop()` 插入 14，得到 `{14, 45, 81}`．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开 `DsMonotonicStack`．
+
+![插入 14 并弹出比它小的栈顶之后](./images/viz/DsMonotonicStack.png)
+
 ## 应用
 
 ??? note "[POJ3250 Bad Hair Day](http://poj.org/problem?id=3250)"

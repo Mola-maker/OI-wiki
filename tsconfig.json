@@ -12,7 +12,7 @@
     "strictBindCallApply": true,
     "skipLibCheck": true
   },
-  "exclude": ["node_modules"],
+  "exclude": ["node_modules", "viz"],
   "ts-node": {
     "swc": true
   }
