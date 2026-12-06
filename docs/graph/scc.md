@@ -8,6 +8,9 @@
 
 这里要介绍的是如何来求强连通分量．
 
+??? note "过程可视化"
+    同一张有向图上的 [Tarjan](./process-viz.md#tarjan) 与 [Kosaraju](./process-viz.md#kosaraju)．
+
 ## Tarjan 算法
 
 ### 引入

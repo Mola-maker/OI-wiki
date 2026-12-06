@@ -6,6 +6,9 @@
 
 令 $G=(V,E)$ 是一个有源汇点的网络，我们希望在 $G$ 上指定合适的流 $f$，以最大化整个网络的流量 $|f|$（即 $\sum_{x \in V} f(s, x) - \sum_{x \in V} f(x, s)$），这一问题被称作最大流问题（Maximum flow problem）．
 
+??? note "过程可视化"
+    DFS 选路并退流见 [Ford-Fulkerson](../process-viz.md#ford-fulkerson)，同一网络上的最短增广路见 [Edmonds-Karp](../process-viz.md#edmonds-karp)．
+
 ## Ford–Fulkerson 增广
 
 Ford–Fulkerson 增广是计算最大流的一类算法的总称．该方法运用贪心的思想，通过寻找增广路来更新并求解最大流．

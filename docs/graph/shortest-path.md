@@ -27,6 +27,9 @@ author: du33169, lingkerio, Taoran-01
 
 对于边权为正的图，任意两个结点之间的最短路，任意一条的结点数不会超过 $n$，边数不会超过 $n-1$．
 
+??? note "过程可视化"
+    本页三则主过程的逐步演示：朴素 Dijkstra 见 [Dijkstra](./process-viz.md#dijkstra)，按轮松弛见 [Bellman-Ford](./process-viz.md#bellman-ford)，三重循环见 [Floyd](./process-viz.md#floyd)．
+
 ## Floyd 算法
 
 是用来求任意两个结点之间的最短路的．

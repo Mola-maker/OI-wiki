@@ -11,6 +11,9 @@ author: accelsao, thallium, Chrogeek, Enter-tainer, ksyx, StudyingFather, H-J-Gr
 ???+ info "提示"
     本文假设已知二分图顶点集 $V$ 的一种划分（染色）方式：$V=X\cup Y$．如果事先不清楚二分图的顶点集 $V$ 的划分方法，可以通过 [二分图的染色算法](../bi-graph.md#判定) 在 $O(|V|+|E|)$ 时间内求出这样一个划分．
 
+??? note "过程可视化"
+    从左部寻找增广路的演示见 [Kuhn](../process-viz.md#kuhn)．
+
 ## Kuhn 算法
 
 Kuhn 算法是 [Berge 引理](./graph-match.md#berge-引理) 的直接应用．它也是 [匈牙利算法](./bigraph-weight-match.md#hungarian-algorithmkuhnmunkres-algorithm) 的一部分．

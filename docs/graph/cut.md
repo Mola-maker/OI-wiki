@@ -4,6 +4,9 @@ author: Ir1d, sshwy, GavinZhengOI, Planet6174, ouuan, Marcythm, ylxmf2005, 0xis-
 
 割点和桥更严谨的定义参见 [图论相关概念](./concept.md)．
 
+??? note "过程可视化"
+    示意图那张图上的割点见 [割点](./process-viz.md#割点)，无重边时的桥见 [桥](./process-viz.md#桥)．
+
 ## 割点
 
 > 对于一个无向图，如果把一个点删除后这个图的极大连通分量数增加了，那么这个点就是这个图的割点（又称割顶）．

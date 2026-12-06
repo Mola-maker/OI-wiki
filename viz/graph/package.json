@@ -1,0 +1,35 @@
+{
+  "name": "oiwiki-graph-viz",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Remotion + React + Three.js walkthroughs for OI Wiki graph algorithms",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "studio": "remotion studio src/index.ts",
+    "compositions": "remotion compositions src/index.ts",
+    "still": "remotion still src/index.ts bfs out/bfs.png --frame=48",
+    "test": "tsx src/selftest.ts",
+    "typecheck": "tsc --noEmit",
+    "export:blender": "bash blender/export.sh"
+  },
+  "dependencies": {
+    "@react-three/fiber": "8.17.14",
+    "@remotion/cli": "4.0.548",
+    "@remotion/player": "4.0.548",
+    "@remotion/three": "4.0.548",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.548",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@types/three": "0.170.0",
+    "@vitejs/plugin-react": "4.3.4",
+    "tsx": "4.19.3",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
+  }
+}
