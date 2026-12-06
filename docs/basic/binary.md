@@ -1,5 +1,10 @@
 本页面将简要介绍二分查找、二分答案，以及由二分法衍生的三分法．
 
+???+ note "过程可视化"
+    `BinarySearch` 在升序数组里查找 7，`BinarySearchMiss` 演示直到 `l > r`．`BinaryAnswer` 按第一种单调性求最小可行整数，`TernarySearch` 按文末三分伪代码取 `mid ± ε/3`．`lower_bound` 和黄金分割法还没有合成．
+
+    ![二分查找演练的一帧](./images/viz-binary.png)
+
 ## 二分查找
 
 二分查找（binary search），也称折半搜索（half-interval search）、对数搜索（logarithmic search），是用来在一个有序序列中查找某一元素的算法．

@@ -10,6 +10,11 @@
 
 经过 $i$ 次扫描后，数列的末尾 $i$ 项必然是最大的 $i$ 项，因此扫描 $n-1$ 遍足以使数组有序．
 
+???+ note "过程可视化"
+    Remotion 合成 `BubbleSort` 按上面的伪代码逐步交换，下标从 1 开始．合成在仓库的 `viz/basic`，打开 Studio 和导出静帧的命令写在 `viz/README.md`．
+
+    ![冒泡排序演练的一帧](./images/viz-bubble-sort.png)
+
 ## 性质
 
 ### 稳定性

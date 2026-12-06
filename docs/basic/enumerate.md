@@ -8,6 +8,9 @@ author: Early0v0, frank-xjh, Great-designer, ksyx, qiqistyle, Tiphereth-A , Sais
 
 枚举的思想是不断地猜测，从可能的集合中一一尝试，然后再判断题目的条件是否成立．
 
+???+ note "过程可视化"
+    Remotion 合成 `EnumeratePairs` 演示本页「和为 0 的有序数对」：先只枚举 `j < i` 再乘 2，再按参考代码用桶记录已经见过的数．
+
 ## 要点
 
 ### 给出解空间

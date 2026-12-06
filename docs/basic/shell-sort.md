@@ -26,6 +26,9 @@ $$
 \end{array}
 $$
 
+???+ note "过程可视化"
+    Remotion 合成 `ShellSort` 使用页面 C++ 实现里的 $3h+1$ 间距，每一趟按上面的 `InsertionSort(h)` 后移．
+
 ## 性质
 
 ### 稳定性

@@ -34,6 +34,9 @@ while (队列 q 不为空)
 }
 ```
 
+???+ note "过程可视化"
+    Remotion 合成 `BidirectionalBfs` 按上面的单队列伪代码，把起点标成 1、终点标成 2．折半枚举和八数码的双队列写法还没有合成．
+
 ### 例题
 
 ???+ note "例题 [八数码难题](https://www.luogu.com.cn/problem/P1379)"

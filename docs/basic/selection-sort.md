@@ -6,6 +6,9 @@
 
 ![selection sort animate example](images/selection-sort-animate.svg)
 
+???+ note "过程可视化"
+    Remotion 合成 `SelectionSort` 按下面的伪代码维护 `ith` 并交换．打开方式见 `viz/README.md`．
+
 ## 性质
 
 ### 稳定性
