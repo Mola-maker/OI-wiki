@@ -3,7 +3,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { useMemo, type ReactElement } from "react";
 import { useCurrentFrame } from "remotion";
 import * as THREE from "three";
-import { TONE_COLOR } from "./theme";
+import { edgeStroke, isFocusTone, PAGE_BG, TONE_COLOR } from "./theme";
 import type { GraphEdge, GraphNode, GraphView, Tone } from "./types";
 
 const labelCache = new Map<string, THREE.CanvasTexture>();
@@ -32,24 +32,25 @@ function labelTexture(text: string, sub: string | undefined, tone: Tone): THREE.
     return cached;
   }
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 256;
+  canvas.width = 384;
+  canvas.height = 160;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     throw new Error("无法创建文字画布");
   }
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = TONE_COLOR[tone];
-  roundRect(ctx, 24, 48, 464, 168, 32);
+  ctx.fillStyle = isFocusTone(tone) ? TONE_COLOR[tone] : "#1c2836";
+  roundRect(ctx, 16, 28, 352, 108, 22);
   ctx.fill();
-  ctx.fillStyle = "#f8fafc";
+  ctx.fillStyle = "#f4f7fb";
   ctx.textAlign = "center";
-  ctx.font = "bold 68px 'WenQuanYi Micro Hei', sans-serif";
-  ctx.fillText(text, 256, sub ? 128 : 155);
+  ctx.textBaseline = "middle";
+  ctx.font = "600 52px 'WenQuanYi Micro Hei', sans-serif";
+  ctx.fillText(text, 192, sub ? 68 : 82);
   if (sub) {
-    ctx.font = "40px 'WenQuanYi Micro Hei', sans-serif";
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillText(sub, 256, 180);
+    ctx.font = "500 28px 'WenQuanYi Micro Hei', sans-serif";
+    ctx.fillStyle = "#d5deea";
+    ctx.fillText(sub, 192, 104);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;
@@ -57,17 +58,48 @@ function labelTexture(text: string, sub: string | undefined, tone: Tone): THREE.
   return texture;
 }
 
-function edgeColor(edge: GraphEdge): string {
-  if (edge.tone === "active" || edge.tone === "written") {
-    return "#fde68a";
+type Frame = { cx: number; cy: number; cz: number; dist: number };
+
+function frameOf(graph: GraphView | undefined, width: number, height: number): Frame {
+  if (!graph || graph.nodes.length === 0) {
+    return { cx: 0, cy: 0.4, cz: 0, dist: 8 };
   }
-  if (edge.kind === "fail") {
-    return "#fb923c";
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
+  for (const node of graph.nodes) {
+    const z = node.z ?? 0;
+    minX = Math.min(minX, node.x);
+    maxX = Math.max(maxX, node.x);
+    minY = Math.min(minY, node.y);
+    maxY = Math.max(maxY, node.y);
+    minZ = Math.min(minZ, z);
+    maxZ = Math.max(maxZ, z);
   }
-  if (edge.kind === "trans") {
-    return "#38bdf8";
-  }
-  return "#94a3b8";
+  const aspect = Math.max(width / Math.max(height, 1), 0.4);
+  const tan = Math.tan((38 * Math.PI) / 180 / 2);
+  const spanX = Math.max(maxX - minX, 1.2) + 1.6;
+  const spanY = Math.max(maxY - minY, 1.2) + 1.8;
+  const distY = spanY / (2 * tan * 0.82);
+  const distX = spanX / (2 * tan * aspect * 0.82);
+  return {
+    cx: (minX + maxX) / 2,
+    cy: (minY + maxY) / 2,
+    cz: (minZ + maxZ) / 2,
+    dist: Math.max(distX, distY, 4.2),
+  };
+}
+
+function mixFrame(from: Frame, to: Frame, t: number): Frame {
+  return {
+    cx: from.cx + (to.cx - from.cx) * t,
+    cy: from.cy + (to.cy - from.cy) * t,
+    cz: from.cz + (to.cz - from.cz) * t,
+    dist: from.dist + (to.dist - from.dist) * t,
+  };
 }
 
 function EdgeMesh({
@@ -83,10 +115,8 @@ function EdgeMesh({
     const start = new THREE.Vector3(from.x, from.y, from.z ?? 0);
     const end = new THREE.Vector3(to.x, to.y, to.z ?? 0);
     if (edge.kind === "fail") {
-      start.y += 0.08;
-      end.y += 0.08;
-      start.z += 0.12;
-      end.z += 0.12;
+      start.y += 0.06;
+      end.y += 0.06;
     }
     const direction = end.clone().sub(start);
     const length = direction.length();
@@ -98,74 +128,101 @@ function EdgeMesh({
       new THREE.Vector3(0, 1, 0),
       direction.normalize(),
     );
-    return { mid, quaternion, length };
+    return { mid, quaternion, length: Math.max(0.05, length - 0.34) };
   }, [edge.kind, from.x, from.y, from.z, to.x, to.y, to.z]);
 
   if (!geometry) {
     return null;
   }
-  const radius = edge.kind === "fail" ? 0.035 : 0.055;
+  const focus = edge.tone === "active" || edge.tone === "written";
+  const radius = edge.kind === "fail" ? 0.028 : 0.04;
+  const color = edgeStroke(edge);
   return (
     <mesh position={geometry.mid} quaternion={geometry.quaternion}>
-      <cylinderGeometry args={[radius, radius, geometry.length, 8]} />
-      <meshStandardMaterial color={edgeColor(edge)} />
+      <cylinderGeometry args={[radius, radius, geometry.length, 10]} />
+      <meshStandardMaterial
+        color={color}
+        roughness={0.42}
+        metalness={0.04}
+        emissive={color}
+        emissiveIntensity={focus ? 0.45 : edge.kind === "fail" ? 0.18 : 0.05}
+      />
     </mesh>
   );
 }
 
 function NodeMesh({ node }: { node: GraphNode }): ReactElement {
   const tone = node.tone ?? "base";
+  const focus = isFocusTone(tone);
   const texture = labelTexture(node.label, node.sub, tone);
+  const color = TONE_COLOR[tone];
   return (
     <group position={[node.x, node.y, node.z ?? 0]}>
       <mesh>
-        <sphereGeometry args={[0.22, 24, 16]} />
-        <meshStandardMaterial color={TONE_COLOR[tone]} />
+        <sphereGeometry args={[focus ? 0.24 : 0.18, 28, 18]} />
+        <meshStandardMaterial
+          color={color}
+          roughness={focus ? 0.32 : 0.62}
+          metalness={0.06}
+          emissive={color}
+          emissiveIntensity={focus ? 0.28 : 0.04}
+        />
       </mesh>
-      <sprite position={[0, 0.62, 0]} scale={[1.7, 0.85, 1]}>
-        <spriteMaterial map={texture} transparent depthWrite={false} />
+      <sprite position={[0, focus ? 0.52 : 0.46, 0]} scale={[1.05, 0.44, 1]}>
+        <spriteMaterial map={texture} transparent depthWrite={false} opacity={focus ? 1 : 0.92} />
       </sprite>
     </group>
   );
 }
 
-function Rig(): null {
+function Rig({ target }: { target: Frame }): null {
   const frame = useCurrentFrame();
   const { camera } = useThree();
-  const angle = 0.55 + frame * 0.01;
-  camera.position.set(Math.sin(angle) * 9.2, 4.4, Math.cos(angle) * 9.2);
-  camera.lookAt(0, 0.2, 0);
+  const angle = 0.66 + Math.sin(frame / 110) * 0.045;
+  const dist = target.dist;
+  camera.position.set(
+    target.cx + Math.sin(angle) * dist,
+    target.cy + dist * 0.36,
+    target.cz + Math.cos(angle) * dist,
+  );
+  camera.lookAt(target.cx, target.cy, target.cz);
   return null;
 }
 
 export function Scene3D({
   graph,
+  previous,
+  blend,
   width,
   height,
 }: {
   graph: GraphView;
+  previous?: GraphView;
+  blend: number;
   width: number;
   height: number;
 }): ReactElement {
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+  const target = mixFrame(
+    frameOf(previous ?? graph, width, height),
+    frameOf(graph, width, height),
+    previous ? blend : 1,
+  );
   return (
-    <ThreeCanvas
-      width={width}
-      height={height}
-      camera={{ position: [6, 4, 8], fov: 42 }}
-      style={{ borderRadius: 16 }}
-    >
-      <color attach="background" args={["#0b1220"]} />
-      <ambientLight intensity={0.72} />
-      <directionalLight position={[6, 9, 5]} intensity={1.15} />
-      <Rig />
+    <ThreeCanvas width={width} height={height} camera={{ position: [6, 4, 8], fov: 38 }}>
+      <color attach="background" args={[PAGE_BG]} />
+      <ambientLight intensity={0.38} />
+      <hemisphereLight args={["#d5e2f2", "#1a140f", 0.45]} />
+      <directionalLight position={[5, 8, 4]} intensity={1.25} color={"#fff6ea"} />
+      <directionalLight position={[-6, 2, -3]} intensity={0.38} color={"#b9cbe0"} />
+      <Rig target={target} />
       {graph.edges.map((edge, index) => {
         const from = byId.get(edge.from);
         const to = byId.get(edge.to);
         if (!from || !to) {
           return null;
         }
-        return <EdgeMesh key={`${edge.from}-${edge.to}-${index}`} from={from} to={to} edge={edge} />;
+        return <EdgeMesh key={`${edge.from}-${edge.to}-${edge.kind ?? ""}-${index}`} from={from} to={to} edge={edge} />;
       })}
       {graph.nodes.map((node) => (
         <NodeMesh key={node.id} node={node} />

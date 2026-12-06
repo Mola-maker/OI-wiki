@@ -26,7 +26,7 @@ npm run studio
 
 1. 在 `src/algorithms/` 里按文档中的循环生成 `Walkthrough`。
 2. 放进 `src/algorithms/index.ts`。
-3. 根组件会按 `id` 注册构图：30 fps，每步 36 帧。
+3. 根组件会按 `id` 注册构图。30 fps，每步 48 帧，高亮用缓出，镜头按当前图的包围盒缓慢对准。
 4. 在 `docs/string` 对应页加上构图名称，保留原文。
 5. 跑 `npm run check` 和 `npm run previews`。
 

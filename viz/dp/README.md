@@ -26,7 +26,7 @@ npm run studio
 
 1. 在 `src/algorithms/` 里写一个函数，按文档里的循环生成 `Walkthrough`。每一步只含标题、公式、说明，以及表、色带或三维图。
 2. 把结果放进 `src/algorithms/index.ts` 的 `walkthroughs`。
-3. `src/Root.tsx` 会为每个 `id` 注册一个构图，一帧一步，每步 36 帧、30 fps。
+3. `src/Root.tsx` 会为每个 `id` 注册一个构图。30 fps，每步 48 帧，高亮用缓出，镜头按当前图的包围盒缓慢对准。
 4. 在对应的 `docs/dp` 页面加一段 `过程可视化`，写上构图名称，不要改原来的正文。
 5. 跑 `npm run check` 和 `npm run previews`。
 

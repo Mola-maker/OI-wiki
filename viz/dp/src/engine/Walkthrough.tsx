@@ -1,33 +1,59 @@
 import { type ReactElement } from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { Scene3D } from "./Scene3D";
-import { FONT, INK, PAGE_BG, TONE_COLOR } from "./theme";
+import {
+  ACCENT,
+  CARD_BG,
+  FONT,
+  INK,
+  isFocusTone,
+  LINE,
+  MONO,
+  MUTED,
+  PAGE_BG,
+  TONE_COLOR,
+} from "./theme";
 import { FRAMES_PER_STEP } from "./timing";
-import type { Ribbon, TableView, Walkthrough } from "./types";
+import type { Ribbon, TableView, Tone, Walkthrough } from "./types";
 
-function Ribbons({ ribbons }: { ribbons: Ribbon[] }): ReactElement {
+function cellShadow(tone: Tone, enter: number): string {
+  if (!isFocusTone(tone)) {
+    return "inset 0 0 0 1px rgba(255,255,255,0.04)";
+  }
+  const color = TONE_COLOR[tone];
+  const spread = 10 + 8 * enter;
+  return `0 0 0 2px ${color}, 0 0 ${spread}px ${color}66`;
+}
+
+function Ribbons({ ribbons, enter }: { ribbons: Ribbon[]; enter: number }): ReactElement {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {ribbons.map((ribbon) => (
-        <div key={ribbon.label} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 148, fontSize: 16, opacity: 0.78, flexShrink: 0 }}>{ribbon.label}</div>
+        <div key={ribbon.label} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ width: 132, fontSize: 14, color: MUTED, flexShrink: 0 }}>{ribbon.label}</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {ribbon.items.map((item, index) => (
-              <div
-                key={`${item.text}-${index}`}
-                style={{
-                  minWidth: 36,
-                  padding: "5px 8px",
-                  borderRadius: 8,
-                  background: TONE_COLOR[item.tone ?? "idle"],
-                  textAlign: "center",
-                  lineHeight: 1.15,
-                }}
-              >
-                <div style={{ fontWeight: 700, fontSize: 18 }}>{item.text}</div>
-                {item.sub ? <div style={{ fontSize: 12, opacity: 0.85 }}>{item.sub}</div> : null}
-              </div>
-            ))}
+            {ribbon.items.map((item, index) => {
+              const tone = item.tone ?? "idle";
+              const focus = isFocusTone(tone);
+              return (
+                <div
+                  key={`${item.text}-${index}`}
+                  style={{
+                    minWidth: 34,
+                    padding: "6px 8px 5px",
+                    borderRadius: 9,
+                    background: TONE_COLOR[tone],
+                    textAlign: "center",
+                    lineHeight: 1.15,
+                    boxShadow: cellShadow(tone, enter),
+                    opacity: focus ? 0.82 + 0.18 * enter : 0.88,
+                  }}
+                >
+                  <div style={{ fontWeight: 680, fontSize: 17, color: "#f7fafc" }}>{item.text}</div>
+                  {item.sub ? <div style={{ fontSize: 11, color: "#d5deea", marginTop: 1 }}>{item.sub}</div> : null}
+                </div>
+              );
+            })}
           </div>
         </div>
       ))}
@@ -35,14 +61,14 @@ function Ribbons({ ribbons }: { ribbons: Ribbon[] }): ReactElement {
   );
 }
 
-function DpTable({ table }: { table: TableView }): ReactElement {
+function DpTable({ table, enter }: { table: TableView; enter: number }): ReactElement {
   return (
-    <table style={{ borderCollapse: "separate", borderSpacing: 5, fontSize: 18 }}>
+    <table style={{ borderCollapse: "separate", borderSpacing: 6, fontSize: 17 }}>
       <thead>
         <tr>
-          <th style={{ width: 92 }} />
+          <th style={{ width: 96 }} />
           {table.colLabels.map((label) => (
-            <th key={label} style={{ fontWeight: 600, opacity: 0.8, padding: "0 4px" }}>
+            <th key={label} style={{ fontWeight: 600, color: MUTED, fontSize: 13, padding: "0 2px" }}>
               {label}
             </th>
           ))}
@@ -51,26 +77,40 @@ function DpTable({ table }: { table: TableView }): ReactElement {
       <tbody>
         {table.cells.map((row, rowIndex) => (
           <tr key={table.rowLabels[rowIndex]}>
-            <th style={{ textAlign: "right", paddingRight: 8, fontWeight: 600, opacity: 0.85, whiteSpace: "nowrap" }}>
+            <th
+              style={{
+                textAlign: "right",
+                paddingRight: 8,
+                fontWeight: 600,
+                color: MUTED,
+                fontSize: 13,
+                whiteSpace: "nowrap",
+              }}
+            >
               {table.rowLabels[rowIndex]}
             </th>
-            {row.map((cell, colIndex) => (
-              <td
-                key={`${rowIndex}-${colIndex}`}
-                style={{
-                  background: TONE_COLOR[cell.tone],
-                  minWidth: 48,
-                  height: 40,
-                  textAlign: "center",
-                  borderRadius: 8,
-                  fontWeight: 700,
-                  color: cell.text === "" ? "transparent" : "#f8fafc",
-                  boxShadow: cell.tone === "active" || cell.tone === "written" ? "0 0 0 3px #fde68a" : undefined,
-                }}
-              >
-                {cell.text === "" ? "·" : cell.text}
-              </td>
-            ))}
+            {row.map((cell, colIndex) => {
+              const empty = cell.text === "";
+              const focus = isFocusTone(cell.tone);
+              return (
+                <td
+                  key={`${rowIndex}-${colIndex}`}
+                  style={{
+                    background: empty ? "#10161f" : TONE_COLOR[cell.tone],
+                    minWidth: 46,
+                    height: 40,
+                    textAlign: "center",
+                    borderRadius: 10,
+                    fontWeight: 700,
+                    color: empty ? "transparent" : "#f7fafc",
+                    opacity: empty ? 0.55 : focus ? 0.78 + 0.22 * enter : 1,
+                    boxShadow: empty ? "inset 0 0 0 1px rgba(255,255,255,0.03)" : cellShadow(cell.tone, enter),
+                  }}
+                >
+                  {empty ? "" : cell.text}
+                </td>
+              );
+            })}
           </tr>
         ))}
       </tbody>
@@ -83,25 +123,49 @@ export function WalkthroughView({ data }: { data: Walkthrough }): ReactElement {
   const stepIndex = Math.min(data.steps.length - 1, Math.floor(frame / FRAMES_PER_STEP));
   const step = data.steps[stepIndex];
   const local = frame % FRAMES_PER_STEP;
-  const opacity = interpolate(local, [0, 8], [0.45, 1], {
+  const enter = interpolate(local, [0, 14], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
   });
+  const progress = interpolate(
+    frame,
+    [stepIndex * FRAMES_PER_STEP, stepIndex * FRAMES_PER_STEP + 16],
+    [stepIndex / data.steps.length, (stepIndex + 1) / data.steps.length],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
   const hasGraph = step.graph?.mode === "3d";
+  const previousGraph = data.steps[stepIndex - 1]?.graph;
   const canvasWidth = step.table ? 560 : 1080;
-  const canvasHeight = step.table ? 430 : 460;
+  const canvasHeight = step.table ? 420 : 450;
 
   return (
     <AbsoluteFill style={{ background: PAGE_BG, color: INK, fontFamily: FONT }}>
-      <div style={{ display: "flex", flexDirection: "column", height: "100%", padding: "28px 36px 24px" }}>
+      <div style={{ display: "flex", flexDirection: "column", height: "100%", padding: "26px 36px 22px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 24, alignItems: "flex-end" }}>
           <div>
-            <div style={{ opacity: 0.62, fontSize: 16 }}>{data.doc}</div>
-            <div style={{ fontSize: 32, fontWeight: 760, marginTop: 2 }}>{data.title}</div>
+            <div style={{ color: MUTED, fontSize: 13, letterSpacing: "0.04em" }}>{data.doc}</div>
+            <div style={{ fontSize: 30, fontWeight: 680, marginTop: 4, letterSpacing: "0.01em" }}>{data.title}</div>
+            <div style={{ width: 36, height: 3, borderRadius: 99, background: ACCENT, marginTop: 8 }} />
           </div>
-          <div style={{ textAlign: "right", opacity: 0.85 }}>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>{step.title}</div>
-            <div style={{ fontSize: 14, opacity: 0.7 }}>
+          <div style={{ textAlign: "right" }}>
+            <div style={{ fontSize: 16, fontWeight: 650 }}>{step.title}</div>
+            <div
+              style={{
+                marginTop: 6,
+                display: "inline-block",
+                padding: "3px 8px",
+                borderRadius: 999,
+                background: CARD_BG,
+                color: MUTED,
+                fontSize: 12,
+                fontFamily: MONO,
+              }}
+            >
               {stepIndex + 1} / {data.steps.length}
             </div>
           </div>
@@ -109,35 +173,48 @@ export function WalkthroughView({ data }: { data: Walkthrough }): ReactElement {
         {step.formula ? (
           <div
             style={{
-              marginTop: 12,
-              background: "#172033",
+              marginTop: 14,
+              background: CARD_BG,
               borderRadius: 10,
+              border: `1px solid ${LINE}`,
               padding: "8px 14px",
-              fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-              fontSize: 18,
+              fontFamily: MONO,
+              fontSize: 15,
+              lineHeight: 1.4,
+              color: "#d5e2f0",
             }}
           >
             {step.formula}
           </div>
         ) : null}
-        <div style={{ marginTop: 14, opacity, display: "flex", flexDirection: "column", gap: 12, flex: 1, minHeight: 0 }}>
-          {step.ribbons && step.ribbons.length > 0 ? <Ribbons ribbons={step.ribbons} /> : null}
-          <div style={{ display: "flex", gap: 18, flex: 1, minHeight: 0, alignItems: "center" }}>
-            {step.table ? <DpTable table={step.table} /> : null}
+        <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 14, flex: 1, minHeight: 0 }}>
+          {step.ribbons && step.ribbons.length > 0 ? <Ribbons ribbons={step.ribbons} enter={enter} /> : null}
+          <div style={{ display: "flex", gap: 20, flex: 1, minHeight: 0, alignItems: "center" }}>
+            {step.table ? <DpTable table={step.table} enter={enter} /> : null}
             {hasGraph && step.graph ? (
-              <Scene3D graph={step.graph} width={canvasWidth} height={canvasHeight} />
+              <div
+                style={{
+                  borderRadius: 16,
+                  overflow: "hidden",
+                  border: `1px solid ${LINE}`,
+                  boxShadow: "0 16px 40px rgba(0,0,0,0.35)",
+                  flex: "0 0 auto",
+                }}
+              >
+                <Scene3D
+                  graph={step.graph}
+                  previous={previousGraph?.mode === "3d" ? previousGraph : undefined}
+                  blend={enter}
+                  width={canvasWidth}
+                  height={canvasHeight}
+                />
+              </div>
             ) : null}
           </div>
         </div>
-        <div style={{ marginTop: 8, fontSize: 20, lineHeight: 1.45, minHeight: 64 }}>{step.caption}</div>
-        <div style={{ height: 6, borderRadius: 99, background: "#243044", overflow: "hidden" }}>
-          <div
-            style={{
-              width: `${((stepIndex + 1) / data.steps.length) * 100}%`,
-              height: "100%",
-              background: "#38bdf8",
-            }}
-          />
+        <div style={{ marginTop: 10, fontSize: 18, lineHeight: 1.5, minHeight: 58, color: "#d5deea" }}>{step.caption}</div>
+        <div style={{ height: 4, borderRadius: 99, background: "#1c2733", overflow: "hidden" }}>
+          <div style={{ width: `${progress * 100}%`, height: "100%", background: ACCENT }} />
         </div>
       </div>
     </AbsoluteFill>
