@@ -36,25 +36,43 @@ function NodeLabel({
   );
 }
 
-function hasOpposite(graph: Graph, edge: GEdge): boolean {
-  return graph.edges.some((other) => other.id !== edge.id && other.u === edge.v && other.v === edge.u);
+function edgeSerial(id: string): number {
+  const digits = id.replace(/\D/g, "");
+  return digits ? Number(digits) : 0;
 }
 
-function edgeEnds(graph: Graph, edge: GEdge, y: number): { a: THREE.Vector3; b: THREE.Vector3; n: THREE.Vector3 } | null {
+function oppositeEdge(graph: Graph, edge: GEdge): GEdge | undefined {
+  return graph.edges.find((other) => other.id !== edge.id && other.u === edge.v && other.v === edge.u);
+}
+
+/** 成对的有向边里，后加入的那条抬成弧，避免和去程贴在同一高度。 */
+function isReturnArc(graph: Graph, edge: GEdge): boolean {
+  if (!graph.directed) return false;
+  const back = oppositeEdge(graph, edge);
+  if (!back) return false;
+  return edgeSerial(edge.id) > edgeSerial(back.id);
+}
+
+const ARC_LIFT = 0.86;
+
+function edgePath(graph: Graph, edge: GEdge): { curve: THREE.Curve<THREE.Vector3>; tip: THREE.Vector3; dir: THREE.Vector3 } | null {
   const [x1, z1] = graph.pos[edge.u];
   const [x2, z2] = graph.pos[edge.v];
-  const start = new THREE.Vector3(x1, y, z1);
-  const end = new THREE.Vector3(x2, y, z2);
-  const dir = end.clone().sub(start);
-  const len = dir.length();
+  const from = new THREE.Vector3(x1, NODE_Y, z1);
+  const to = new THREE.Vector3(x2, NODE_Y, z2);
+  const delta = to.clone().sub(from);
+  const len = delta.length();
   if (len < 1e-4) return null;
-  const n = dir.normalize();
-  if (graph.directed && hasOpposite(graph, edge)) {
-    const side = new THREE.Vector3(-n.z, 0, n.x).multiplyScalar(0.16);
-    start.add(side);
-    end.add(side);
+  const n = delta.normalize();
+  const start = from.clone().add(n.clone().multiplyScalar(0.52));
+  const end = to.clone().add(n.clone().multiplyScalar(-0.64));
+  if (!isReturnArc(graph, edge)) {
+    return { curve: new THREE.LineCurve3(start, end), tip: end, dir: n };
   }
-  return { a: start, b: end, n };
+  const mid = start.clone().add(end).multiplyScalar(0.5);
+  mid.y += ARC_LIFT;
+  const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+  return { curve, tip: curve.getPoint(0.84), dir: curve.getTangent(0.84).normalize() };
 }
 
 function EdgeMesh({
@@ -71,24 +89,17 @@ function EdgeMesh({
   blend: number;
 }) {
   if (prevVis === "hidden" && vis === "hidden") return null;
-  const ends = edgeEnds(graph, edge, NODE_Y);
-  if (!ends) return null;
+  const path = edgePath(graph, edge);
+  if (!path) return null;
   const focus = lerp(edgeFocus(prevVis), edgeFocus(vis), blend);
-  const appear =
-    prevVis === "hidden" ? blend : vis === "hidden" ? 1 - blend : 1;
+  const appear = prevVis === "hidden" ? blend : vis === "hidden" ? 1 - blend : 1;
   if (appear < 0.04) return null;
   const color = toneDown(mixEdge(prevVis, vis, blend), focus);
-  const trim = 0.5;
-  const head = graph.directed ? 0.7 : 0.5;
-  const a = ends.a.clone().add(ends.n.clone().multiplyScalar(trim));
-  const b = ends.b.clone().add(ends.n.clone().multiplyScalar(-head));
-  const mid = a.clone().add(b).multiplyScalar(0.5);
-  const span = Math.max(a.distanceTo(b), 0.04);
-  const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), ends.n);
-  const radius = lerp(0.02, 0.048, focus) * appear;
+  const radius = lerp(0.02, 0.046, focus) * appear;
+  const tubular = isReturnArc(graph, edge) ? 20 : 2;
+  const geometry = new THREE.TubeGeometry(path.curve, tubular, Math.max(radius, 0.012), 6, false);
   return (
-    <mesh position={mid} quaternion={quat} scale={[radius, span, radius]}>
-      <cylinderGeometry args={[1, 1, 1, 12]} />
+    <mesh geometry={geometry}>
       <meshStandardMaterial color={color} roughness={0.42} metalness={0.02} />
     </mesh>
   );
@@ -108,15 +119,15 @@ function ArrowHead({
   blend: number;
 }) {
   if (prevVis === "hidden" && vis === "hidden") return null;
-  const ends = edgeEnds(graph, edge, NODE_Y);
-  if (!ends) return null;
+  const path = edgePath(graph, edge);
+  if (!path) return null;
   const focus = lerp(edgeFocus(prevVis), edgeFocus(vis), blend);
   const appear = prevVis === "hidden" ? blend : vis === "hidden" ? 1 - blend : 1;
   if (appear < 0.04) return null;
   const color = toneDown(mixEdge(prevVis, vis, blend), focus);
-  const tip = ends.b.clone().add(ends.n.clone().multiplyScalar(-0.58));
-  const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), ends.n);
-  const scale = 0.5 * lerp(0.82, 1.04, focus) * appear;
+  const tip = path.tip;
+  const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), path.dir);
+  const scale = 0.48 * lerp(0.82, 1.04, focus) * appear;
   return (
     <mesh geometry={arrowGeometry} position={tip} quaternion={quat} scale={scale}>
       <meshStandardMaterial color={color} roughness={0.38} metalness={0.04} />
@@ -228,8 +239,8 @@ function NodeBody({
       <NodeLabel
         text={id}
         sub={shownTag}
-        position={[0, 0.86 + scale * 0.08, 0]}
-        opacity={lerp(0.58, 1, focus)}
+        position={[0, 1.02, 0]}
+        opacity={lerp(0.92, 1, focus)}
       />
     </group>
   );
