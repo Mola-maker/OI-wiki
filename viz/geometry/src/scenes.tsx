@@ -98,8 +98,8 @@ export const RotatingCalipers: React.FC = () => (
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const len = Math.hypot(dx, dy) || 1;
-      const ux = (dx / len) * 0.7;
-      const uy = (dy / len) * 0.7;
+      const ux = (dx / len) * 0.38;
+      const uy = (dy / len) * 0.38;
       return (
         <Columns>
           <Stage2D cx={view.cx} cy={view.cy} zoom={view.zoom}>
@@ -198,7 +198,7 @@ export const SweepLine: React.FC = () => (
                 opacity={0.35}
               />
             ))}
-            <Rod x1={-0.4} y1={s.y1} x2={6.4} y2={s.y1} color="#ffffff" r={0.03} />
+            <Rod x1={-0.2} y1={s.y1} x2={6.2} y2={s.y1} color={C.gold} r={0.045} />
           </Stage2D>
           <Panel>
             <div>事件 {s.event}</div>
@@ -283,7 +283,12 @@ export const HalfPlane: React.FC = () => (
     title="S&I 单调队列"
     steps={HALF}
     render={(s, local) => {
-      const view = fit([{ x: -1, y: -1 }, { x: 7, y: 7 }]);
+      const view = fit(
+        s.polygon.length >= 3 ? s.polygon : [{ x: 0, y: 0 }, { x: 6, y: 6 }],
+        860,
+        460,
+        0.86,
+      );
       const extend = (a: { x: number; y: number }, b: { x: number; y: number }) => {
         const dx = b.x - a.x;
         const dy = b.y - a.y;
@@ -328,7 +333,7 @@ export const MinimumCircle: React.FC = () => (
     kicker="计算几何 · 最小覆盖圆"
     title="Welzl 随机增量"
     steps={MEC}
-    render={(s) => {
+    render={(s, local) => {
       const view = fit(s.points);
       const fixed = new Set(s.fixed);
       return (
@@ -336,15 +341,19 @@ export const MinimumCircle: React.FC = () => (
           <Stage2D cx={view.cx} cy={view.cy} zoom={view.zoom}>
             {s.circle ? <Ring x={s.circle.x} y={s.circle.y} radius={s.circle.r} color={C.blue} /> : null}
             {s.circle ? <Dot x={s.circle.x} y={s.circle.y} color={C.blue} r={0.08} /> : null}
-            {s.points.map((p, i) => (
-              <Dot
-                key={p.name}
-                x={p.x}
-                y={p.y}
-                color={fixed.has(p.name) ? C.gold : i < s.seen ? "#d5dde8" : "#5c6b7e"}
-                r={p.name === s.focus ? 0.16 : 0.12}
-              />
-            ))}
+            {s.points.map((p, i) => {
+              const focus = p.name === s.focus || fixed.has(p.name);
+              return (
+                <Dot
+                  key={p.name}
+                  x={p.x}
+                  y={p.y}
+                  color={fixed.has(p.name) ? C.gold : i < s.seen ? "#d5dde8" : "#5c6b7e"}
+                  r={p.name === s.focus ? 0.16 : 0.12}
+                  opacity={i < s.seen ? layer(focus, local) : 0.28}
+                />
+              );
+            })}
           </Stage2D>
           <Panel>
             <div>已处理前 {s.seen} 个点</div>
@@ -367,7 +376,7 @@ export const Delaunay: React.FC = () => (
     kicker="计算几何 · 三角剖分"
     title="分治合并 Delaunay"
     steps={DELAUNAY}
-    render={(s) => {
+    render={(s, local) => {
       const view = fit(s.points);
       const hot = new Set(s.hot);
       const color = { LL: "#9aa8ba", RR: "#ef6b5a", LR: "#7eb6ff" };
@@ -387,7 +396,13 @@ export const Delaunay: React.FC = () => (
               />
             ))}
             {s.points.map((p, i) => (
-              <Dot key={p.name} x={p.x} y={p.y} color={hot.has(i) ? C.gold : "#e7eef7"} />
+              <Dot
+                key={p.name}
+                x={p.x}
+                y={p.y}
+                color={hot.has(i) ? C.gold : "#e7eef7"}
+                opacity={hot.size ? layer(hot.has(i), local) : 1}
+              />
             ))}
           </Stage2D>
           <Panel>

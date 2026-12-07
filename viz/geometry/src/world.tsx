@@ -79,7 +79,7 @@ export const Fill: React.FC<{ pts: { x: number; y: number }[]; color: string; op
   );
 };
 
-export function fit(pts: { x: number; y: number }[], w = 860, h = 460) {
+export function fit(pts: { x: number; y: number }[], w = 860, h = 460, fill = 0.8) {
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   const minX = Math.min(...xs);
@@ -91,7 +91,7 @@ export function fit(pts: { x: number; y: number }[], w = 860, h = 460) {
   return {
     cx: (minX + maxX) / 2,
     cy: (minY + maxY) / 2,
-    zoom: 0.72 * Math.min(w / spanX, h / spanY),
+    zoom: fill * Math.min(w / spanX, h / spanY),
   };
 }
 

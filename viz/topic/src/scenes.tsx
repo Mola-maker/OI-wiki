@@ -13,7 +13,7 @@ export const FourRussian: React.FC = () => (
     kicker="专题 · RMQ"
     title="Four Russian 分块"
     steps={FOUR}
-    render={(s) => (
+    render={(s, local) => (
       <div>
         <div style={{ display: "flex", gap: 16 }}>
           {s.blocks.map((block, bi) => (
@@ -36,6 +36,7 @@ export const FourRussian: React.FC = () => (
                         alignItems: "center",
                         justifyContent: "center",
                         fontWeight: 700,
+                        opacity: s.query ? layer(inside, local) : 1,
                       }}
                     >
                       {value}
@@ -60,7 +61,7 @@ export const BracketMatch: React.FC = () => (
     kicker="专题 · 括号序列"
     title="栈判断合法性"
     steps={BRACKETS}
-    render={(s) => (
+    render={(s, local) => (
       <Columns>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           {s.text.split("").map((ch, i) => (
@@ -77,6 +78,7 @@ export const BracketMatch: React.FC = () => (
                 justifyContent: "center",
                 fontSize: 28,
                 fontWeight: 700,
+                opacity: s.i >= 0 ? layer(i === s.i, local) : 1,
               }}
             >
               {ch}

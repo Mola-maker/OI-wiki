@@ -105,12 +105,24 @@ export const LinearSieve: React.FC = () => (
   />
 );
 
-function Bar({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
+function Bar({
+  label,
+  value,
+  max,
+  color,
+  emphasis = 1,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  color: string;
+  emphasis?: number;
+}) {
   return (
-    <div style={{ width: 180 }}>
+    <div style={{ width: 180, opacity: emphasis }}>
       <div style={{ marginBottom: 8 }}>{label}</div>
       <div style={{ height: 280, display: "flex", alignItems: "flex-end", background: "#171d26", borderRadius: 12 }}>
-        <div style={{ width: "100%", height: `${(value / max) * 100}%`, background: color, borderRadius: 12 }} />
+        <div style={{ width: "100%", height: `${Math.max(0, value) / max * 100}%`, background: color, borderRadius: 12 }} />
       </div>
     </div>
   );
@@ -123,9 +135,11 @@ export const Euclid: React.FC = () => (
     steps={EUCLID}
     render={(s) => (
       <Columns>
-        <div style={{ display: "flex", gap: 28, alignItems: "flex-end", height: "100%" }}>
-          <Bar label={`a = ${s.a}`} value={s.a} max={48} color={C.blue} />
-          <Bar label={`b = ${s.b}`} value={Math.max(s.b, 0)} max={48} color={C.gold} />
+        <div style={{ display: "flex", alignItems: "center", height: "100%" }}>
+          <div style={{ display: "flex", gap: 28, alignItems: "flex-end" }}>
+            <Bar label={`a = ${s.a}`} value={s.a} max={48} color={s.done ? C.green : C.blue} emphasis={1} />
+            <Bar label={`b = ${s.b}`} value={Math.max(s.b, 0)} max={48} color={C.gold} emphasis={s.done || s.b === 0 ? 0.32 : 0.7} />
+          </div>
         </div>
         <Panel>
           {s.done ? (
@@ -384,30 +398,33 @@ export const Fft: React.FC = () => (
     title="分治与蝶形运算"
     steps={FFT}
     render={(s, local) => (
-      <div style={{ position: "relative", height: "100%" }}>
-        <svg width="100%" height="80" style={{ position: "absolute", left: 0, top: 70 }}>
+      <div style={{ height: "100%", display: "flex", alignItems: "center" }}>
+        <div style={{ position: "relative" }}>
+          <div style={{ display: "flex", gap: 12 }}>
+            {s.values.map((v, i) => {
+              const hot = Boolean(s.active && (s.active[0] === i || s.active[1] === i));
+              return (
+                <div key={i} style={{ width: 118, textAlign: "center" }}>
+                  <div style={{ color: C.muted, marginBottom: 8, opacity: s.active ? layer(hot, local) : 1 }}>{s.labels[i]}</div>
+                  {cell(hot ? C.gold : "#d5dde8", fmt(v), 72, s.active ? layer(hot, local) : 1, hot)}
+                </div>
+              );
+            })}
+          </div>
           {s.active ? (
-            <line
-              x1={40 + s.active[0] * 130}
-              y1={10}
-              x2={40 + s.active[1] * 130}
-              y2={10}
-              stroke="#e4b15a"
-              strokeWidth={4}
-              opacity={layer(true, local)}
+            <div
+              style={{
+                position: "absolute",
+                top: 108,
+                left: Math.min(s.active[0], s.active[1]) * 130 + 59,
+                width: Math.abs(s.active[1] - s.active[0]) * 130,
+                height: 3,
+                borderRadius: 2,
+                background: C.gold,
+                opacity: layer(true, local),
+              }}
             />
           ) : null}
-        </svg>
-        <div style={{ display: "flex", gap: 12, position: "relative" }}>
-          {s.values.map((v, i) => {
-            const hot = Boolean(s.active && (s.active[0] === i || s.active[1] === i));
-            return (
-              <div key={i} style={{ width: 118, textAlign: "center" }}>
-                <div style={{ color: C.muted, marginBottom: 8, opacity: s.active ? layer(hot, local) : 1 }}>{s.labels[i]}</div>
-                {cell(hot ? C.gold : "#d5dde8", fmt(v), 72, s.active ? layer(hot, local) : 1, hot)}
-              </div>
-            );
-          })}
         </div>
       </div>
     )}

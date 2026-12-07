@@ -17,9 +17,10 @@ export const Josephus: React.FC = () => (
             const x = 250 + 150 * Math.cos(ang);
             const y = 210 + 150 * Math.sin(ang);
             const out = !alive.has(i);
+            const just = s.out === i;
             return (
-              <g key={i}>
-                <circle cx={x} cy={y} r={28} fill={s.out === i ? C.red : out ? "#3a4454" : C.gold} />
+              <g key={i} opacity={out && !just ? 0.32 : 1}>
+                <circle cx={x} cy={y} r={28} fill={just ? C.red : out ? "#3a4454" : C.gold} />
                 <text x={x} y={y + 6} textAnchor="middle" fontSize={18} fill="#10141a">
                   {i}
                 </text>
@@ -40,11 +41,12 @@ export const TwoPointers: React.FC = () => (
     kicker="杂项 · 双指针"
     title="乘积小于 k 的子数组"
     steps={TWO}
-    render={(s) => (
+    render={(s, local) => (
       <div>
         <div style={{ display: "flex", gap: 12 }}>
           {s.nums.map((value, i) => {
             const inside = i >= s.l && i <= s.r;
+            const edge = inside && (i === s.l || i === s.r);
             return (
               <div
                 key={i}
@@ -59,6 +61,8 @@ export const TwoPointers: React.FC = () => (
                   justifyContent: "center",
                   fontSize: 28,
                   fontWeight: 700,
+                  opacity: layer(inside, local),
+                  boxShadow: edge ? "0 0 0 2px #e8eef6" : "none",
                 }}
               >
                 {value}
