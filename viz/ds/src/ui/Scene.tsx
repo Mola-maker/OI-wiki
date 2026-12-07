@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BG, HOT_ROLES, ROLE_COLOR } from '../theme';
 import type { Role } from '../types';
 import type { DrawnEdge, DrawnNode } from './mix';
-import { useLabelTexture } from './labels';
+import { labelScale, useNoteTexture, useValueTexture } from './labels';
 
 function useGltf(file: string): THREE.BufferGeometry | null {
   const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(null);
@@ -49,29 +49,57 @@ function Fit({ distance, children }: { distance: number; children: ReactNode }) 
   return <group rotation={[0.28, 0, 0]}>{children}</group>;
 }
 
+function paint(role: Role | undefined, quiet: boolean): string {
+  const key = role ?? 'normal';
+  if (quiet && !HOT_ROLES.has(key)) return '#7d91ad';
+  return ROLE_COLOR[key];
+}
+
+function lerpHex(from: string, to: string, t: number): string {
+  const parse = (hex: string) => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const a = parse(from);
+  const b = parse(to);
+  const mix = a.map((channel, index) => Math.round(channel + (b[index] - channel) * t));
+  return `#${mix.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
 function Token({
   node,
-  quiet,
+  emphasize,
   cellGeometry,
   nodeGeometry,
 }: {
   node: DrawnNode;
-  quiet: boolean;
+  emphasize: boolean;
   cellGeometry: THREE.BufferGeometry | null;
   nodeGeometry: THREE.BufferGeometry | null;
 }) {
-  const texture = useLabelTexture(node.label, node.sub);
-  const role = (node.role ?? 'normal') as Role;
-  const base = ROLE_COLOR[role];
-  const color = quiet ? '#7d91ad' : base;
+  const valueMap = useValueTexture(node.label);
+  const noteMap = useNoteTexture(node.sub ?? '');
+  const fromRole = node.fromRole ?? node.role;
+  const tone = node.tone ?? 1;
+  const fromQuiet = emphasize && !HOT_ROLES.has(fromRole ?? 'normal');
+  const toQuiet = emphasize && !HOT_ROLES.has(node.role ?? 'normal');
+  const color = lerpHex(paint(fromRole, fromQuiet), paint(node.role, toQuiet), tone);
   const shape = node.shape ?? 'cell';
   const w = node.w ?? (shape === 'node' || shape === 'pin' ? 0.78 : 1.0);
   const h = node.h ?? (shape === 'bar' ? 0.46 : shape === 'pin' ? 0.58 : 0.66);
   const d = node.d ?? (shape === 'node' ? 0.78 : 0.42);
   const geometry = shape === 'node' ? nodeGeometry : shape === 'pin' ? null : cellGeometry;
-  const wide = (node.sub?.length ?? 0) > 8 || node.label.length > 3;
-  const glow = role === 'focus' || role === 'new' ? 0.34 : role === 'accept' || role === 'result' ? 0.2 : 0.06;
-  const opacity = node.opacity * (quiet ? 0.9 : 1);
+  const glowFrom = HOT_ROLES.has(fromRole ?? 'normal') ? 0.28 : 0;
+  const glowTo = HOT_ROLES.has(node.role ?? 'normal') ? 0.28 : 0;
+  const glow = glowFrom + (glowTo - glowFrom) * tone;
+  const opacity = node.opacity * ((fromQuiet && toQuiet) ? 0.92 : 1);
+  const valueScale = labelScale(valueMap, 0.38);
+  const noteScale = labelScale(noteMap, 0.36);
+  const valueY = h / 2 + valueScale[1] / 2 + 0.06;
+  const noteY =
+    shape === 'node'
+      ? valueY + valueScale[1] / 2 + noteScale[1] / 2 + 0.06
+      : -(h / 2 + noteScale[1] / 2 + 0.1);
   return (
     <group position={[node.x, node.y, node.z ?? 0]}>
       {shape === 'pin' ? (
@@ -79,9 +107,9 @@ function Token({
           <coneGeometry args={[0.22, 0.48, 16]} />
           <meshStandardMaterial
             color={color}
-            emissive={quiet ? '#000000' : color}
-            emissiveIntensity={quiet ? 0 : 0.18}
-            roughness={quiet ? 0.58 : 0.42}
+            emissive={glow > 0.04 ? color : '#000000'}
+            emissiveIntensity={glow}
+            roughness={0.45}
             metalness={0.06}
             transparent
             opacity={opacity}
@@ -96,22 +124,23 @@ function Token({
           )}
           <meshStandardMaterial
             color={color}
-            emissive={quiet ? '#000000' : color}
-            emissiveIntensity={quiet ? 0 : glow}
-            roughness={quiet ? 0.58 : 0.38}
+            emissive={glow > 0.04 ? color : '#000000'}
+            emissiveIntensity={glow}
+            roughness={glow > 0.04 ? 0.38 : 0.55}
             metalness={0.06}
             transparent
             opacity={opacity}
           />
         </mesh>
       )}
-      <sprite
-        position={[0, h / 2 + 0.34, 0.15]}
-        scale={[wide ? 1.55 : 0.92, wide ? 0.52 : 0.4, 1]}
-        renderOrder={2}
-      >
-        <spriteMaterial map={texture} transparent depthTest={false} opacity={opacity} />
+      <sprite position={[0, valueY, 0.2]} scale={valueScale} renderOrder={3}>
+        <spriteMaterial map={valueMap} transparent depthTest={false} opacity={opacity} />
       </sprite>
+      {node.sub ? (
+        <sprite position={[0, noteY, 0.2]} scale={noteScale} renderOrder={2}>
+          <spriteMaterial map={noteMap} transparent depthTest={false} opacity={opacity} />
+        </sprite>
+      ) : null}
     </group>
   );
 }
@@ -249,7 +278,7 @@ export function Stage({
             <Token
               key={node.id}
               node={node}
-              quiet={emphasize && !isHot(node.role)}
+              emphasize={emphasize}
               cellGeometry={cellGeometry}
               nodeGeometry={nodeGeometry}
             />

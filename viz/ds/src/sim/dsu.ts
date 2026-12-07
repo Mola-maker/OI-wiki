@@ -27,13 +27,13 @@ function layout(forest: Forest, focus: number[], roleFor: (index: number) => Rol
   const dfs = (u: number, depth: number) => {
     const kids = [...children[u]].sort((a, b) => a - b);
     if (kids.length === 0) {
-      pos.set(u, { x: cursor, y: -depth * 1.55 });
-      cursor += 1.55;
+      pos.set(u, { x: cursor, y: -depth * 1.9 });
+      cursor += 1.7;
       return;
     }
     kids.forEach((kid) => dfs(kid, depth + 1));
     const xs = kids.map((kid) => pos.get(kid)!.x);
-    pos.set(u, { x: (xs[0] + xs[xs.length - 1]) / 2, y: -depth * 1.55 });
+    pos.set(u, { x: (xs[0] + xs[xs.length - 1]) / 2, y: -depth * 1.9 });
   };
   roots.forEach((root) => {
     dfs(root, 0);

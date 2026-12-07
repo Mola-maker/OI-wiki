@@ -1,7 +1,7 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { catalog } from '../sim/catalog';
 import { ACCENT, BG, FONT, INK, MONO, MUTED } from '../theme';
-import { mixEdges, mixNodes, settle } from './mix';
+import { clocks, mixEdges, mixNodes } from './mix';
 import { Stage } from './Scene';
 
 function locate(frame: number, specId: string) {
@@ -28,9 +28,9 @@ export const Walkthrough: React.FC<{ specId: string }> = ({ specId }) => {
   const { spec, index, local } = located;
   const current = spec.steps[index];
   const previous = index > 0 ? spec.steps[index - 1] : undefined;
-  const t = settle(current, local);
-  const nodes = mixNodes(previous?.nodes, current.nodes, t);
-  const edges = mixEdges(previous?.edges, current.edges, t);
+  const { move, tone } = clocks(current, local);
+  const nodes = mixNodes(previous?.nodes, current.nodes, move, tone);
+  const edges = mixEdges(previous?.edges, current.edges, move);
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG, fontFamily: FONT, color: INK }}>

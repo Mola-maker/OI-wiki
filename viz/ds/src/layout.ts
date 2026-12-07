@@ -41,8 +41,8 @@ export type Bin = {
 /** Inorder x, root toward +y. Edges point from parent to child. */
 export function layoutBinary(
   root: Bin | null,
-  gap = 1.7,
-  level = 1.65,
+  gap = 1.85,
+  level = 2.05,
 ): { nodes: VizNode[]; edges: VizEdge[] } {
   const nodes: VizNode[] = [];
   const edges: VizEdge[] = [];
@@ -78,7 +78,7 @@ export function heapSlot(index: number, n: number): { x: number; y: number } {
   const spread = 1.45 * (1 << (height - depth));
   return {
     x: (offset - (count - 1) / 2) * spread,
-    y: (height - depth) * 1.7 + 1.15,
+    y: (height - depth) * 2.15 + 1.15,
   };
 }
 

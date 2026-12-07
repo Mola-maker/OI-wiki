@@ -63,7 +63,7 @@ function blocks(a: number[], c: number[], hot: { kind: 'a' | 'c'; index: number;
     nodes.push({
       id: `c${i}`,
       x: (left + right) / 2,
-      y: 0.15 + level * 0.95,
+      y: 0.2 + level * 1.28,
       label: String(c[i]),
       sub: `c[${i}] ${i - len + 1}..${i}`,
       role: heat('c', i),

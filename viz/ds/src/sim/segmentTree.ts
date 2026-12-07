@@ -75,7 +75,7 @@ function draw(
     nodes.push({
       id: node.id,
       x: (xOf[node.id] - 3) * 1.85,
-      y: (3 - node.depth) * 1.45,
+      y: (3 - node.depth) * 2.05,
       label: String(node.sum),
       sub: node.tag ? `[${node.l},${node.r}] t=${node.tag}` : `[${node.l},${node.r}]`,
       role,

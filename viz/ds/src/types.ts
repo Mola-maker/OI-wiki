@@ -72,7 +72,7 @@ export function step(
 ): VizStep {
   return {
     frames: partial.frames ?? HOLD,
-    move: partial.move ?? 18,
+    move: partial.move ?? 24,
     title: partial.title,
     body: partial.body,
     code: partial.code,
