@@ -2,7 +2,7 @@
 
 布局与 TypeScript 一致：
 
-- 字典树、AC 自动机使用 src/algorithms/layout.ts 的 layoutByDepth
+- 字典树、AC 自动机使用 src/algorithms/layout.ts 的 layoutTrie
 - 后缀自动机使用 src/algorithms/sam.ts 的 samPosition
 
 Remotion 不读取导出的 glTF。Three.js 在播放时自己画这些结点。
@@ -24,23 +24,44 @@ def argument(name: str, default: str) -> str:
     return sys.argv[sys.argv.index(name) + 1]
 
 
-def layout_by_depth(nodes: list[tuple[str, int]]) -> dict[str, tuple[float, float, float]]:
-    groups: dict[int, list[str]] = {}
-    for node_id, depth in nodes:
-        groups.setdefault(depth, []).append(node_id)
-    pos: dict[str, tuple[float, float, float]] = {}
-    for depth, ids in groups.items():
-        for index, node_id in enumerate(ids):
-            pos[node_id] = (
-                (index - (len(ids) - 1) / 2) * 1.9,
-                2.2 - depth * 1.45,
-                0.0 if depth == 0 else (0.4 if index % 2 == 0 else -0.4),
-            )
-    return pos
+def layout_trie(nodes: list[tuple[str, str | None]]) -> dict[str, tuple[float, float, float]]:
+    children: dict[str, list[str]] = {}
+    ids = {node_id for node_id, _parent in nodes}
+    root = nodes[0][0] if nodes else "0"
+    for node_id, parent in nodes:
+        if parent is None or parent not in ids:
+            root = node_id
+            continue
+        children.setdefault(parent, []).append(node_id)
+    depth: dict[str, int] = {}
+    x_of: dict[str, float] = {}
+    gap = 1.7
+    cursor = 0
+
+    def walk(node_id: str, level: int) -> None:
+        nonlocal cursor
+        depth[node_id] = level
+        kids = children.get(node_id, [])
+        if not kids:
+            x_of[node_id] = cursor * gap
+            cursor += 1
+            return
+        for kid in kids:
+            walk(kid, level + 1)
+        x_of[node_id] = (x_of[kids[0]] + x_of[kids[-1]]) / 2
+
+    if nodes:
+        walk(root, 0)
+    placed = list(x_of.values())
+    mid = 0.0 if not placed else (min(placed) + max(placed)) / 2
+    return {
+        node_id: ((x_of.get(node_id, 0.0) - mid), 2.2 - depth.get(node_id, 0) * 1.4, 0.0)
+        for node_id, _parent in nodes
+    }
 
 
 def sam_position(node_id: int, length: int) -> tuple[float, float, float]:
-    return ((node_id - 3.5) * 1.45, length * 1.15, 0.45 if node_id % 2 == 0 else -0.45)
+    return ((node_id - 3.5) * 1.65, length * 1.28, 0.0)
 
 
 def material(name: str, color: tuple[float, float, float, float]) -> bpy.types.Material:
@@ -112,7 +133,7 @@ def build_trie(words: list[str]) -> tuple[list[dict], list[dict[str, int]]]:
 def export_trie(directory: str) -> None:
     words = ["caa", "cat", "car", "do", "dog"]
     nodes, _trie = build_trie(words)
-    pos = layout_by_depth([(str(node["id"]), node["depth"]) for node in nodes])
+    pos = layout_trie([(str(node["id"]), None if node["parent"] < 0 else str(node["parent"])) for node in nodes])
     reset()
     for node in nodes:
         sphere(f"trie_{node['id']}_{node['text'] or 'root'}", pos[str(node["id"])], (0.15, 0.39, 0.92, 1.0))
@@ -147,7 +168,7 @@ def export_ac(directory: str) -> None:
                 queue.append(son)
             else:
                 trans[node][ch] = trans[fail[node]].get(ch, 0)
-    pos = layout_by_depth([(str(node["id"]), node["depth"]) for node in nodes])
+    pos = layout_trie([(str(node["id"]), None if node["parent"] < 0 else str(node["parent"])) for node in nodes])
     reset()
     for node in nodes:
         sphere(f"ac_{node['id']}_{node['text'] or 'root'}", pos[str(node["id"])], (0.15, 0.39, 0.92, 1.0))

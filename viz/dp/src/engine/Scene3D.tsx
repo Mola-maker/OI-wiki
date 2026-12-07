@@ -39,7 +39,7 @@ function labelTexture(text: string, sub: string | undefined, tone: Tone): THREE.
     throw new Error("无法创建文字画布");
   }
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = isFocusTone(tone) ? TONE_COLOR[tone] : "#1c2836";
+  ctx.fillStyle = isFocusTone(tone) ? TONE_COLOR[tone] : "#2c3b4e";
   roundRect(ctx, 16, 28, 352, 108, 22);
   ctx.fill();
   ctx.fillStyle = "#f4f7fb";
@@ -102,6 +102,10 @@ function mixFrame(from: Frame, to: Frame, t: number): Frame {
   };
 }
 
+function nodePoint(node: GraphNode): THREE.Vector3 {
+  return new THREE.Vector3(node.x, node.y, node.z ?? 0);
+}
+
 function EdgeMesh({
   from,
   to,
@@ -111,42 +115,52 @@ function EdgeMesh({
   to: GraphNode;
   edge: GraphEdge;
 }): ReactElement | null {
+  const focus = edge.tone === "active" || edge.tone === "written";
+  const color = edgeStroke(edge);
+  const arc = edge.kind === "fail";
   const geometry = useMemo(() => {
-    const start = new THREE.Vector3(from.x, from.y, from.z ?? 0);
-    const end = new THREE.Vector3(to.x, to.y, to.z ?? 0);
-    if (edge.kind === "fail") {
-      start.y += 0.06;
-      end.y += 0.06;
-    }
+    const start = nodePoint(from);
+    const end = nodePoint(to);
     const direction = end.clone().sub(start);
     const length = direction.length();
     if (length < 1e-4) {
       return null;
     }
+    if (arc) {
+      const control = start.clone().add(end).multiplyScalar(0.5);
+      control.z += Math.min(1.8, 0.7 + length * 0.28);
+      const curve = new THREE.QuadraticBezierCurve3(start, control, end);
+      const points = curve.getPoints(24).slice(2, -2);
+      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 18, 0.02, 6, false);
+    }
     const mid = start.clone().add(end).multiplyScalar(0.5);
-    const quaternion = new THREE.Quaternion().setFromUnitVectors(
-      new THREE.Vector3(0, 1, 0),
-      direction.normalize(),
-    );
-    return { mid, quaternion, length: Math.max(0.05, length - 0.34) };
-  }, [edge.kind, from.x, from.y, from.z, to.x, to.y, to.z]);
+    const quaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    return { mid, quaternion, length: Math.max(0.05, length - 0.42) };
+  }, [arc, from.x, from.y, from.z, to.x, to.y, to.z]);
 
   if (!geometry) {
     return null;
   }
-  const focus = edge.tone === "active" || edge.tone === "written";
-  const radius = edge.kind === "fail" ? 0.028 : 0.04;
-  const color = edgeStroke(edge);
+  const material = (
+    <meshStandardMaterial
+      color={color}
+      roughness={0.4}
+      metalness={0.05}
+      emissive={color}
+      emissiveIntensity={focus ? 0.5 : arc ? 0.22 : 0.05}
+    />
+  );
+  if (geometry instanceof THREE.TubeGeometry) {
+    return (
+      <mesh geometry={geometry}>
+        {material}
+      </mesh>
+    );
+  }
   return (
     <mesh position={geometry.mid} quaternion={geometry.quaternion}>
-      <cylinderGeometry args={[radius, radius, geometry.length, 10]} />
-      <meshStandardMaterial
-        color={color}
-        roughness={0.42}
-        metalness={0.04}
-        emissive={color}
-        emissiveIntensity={focus ? 0.45 : edge.kind === "fail" ? 0.18 : 0.05}
-      />
+      <cylinderGeometry args={[0.038, 0.038, geometry.length, 10]} />
+      {material}
     </mesh>
   );
 }
@@ -159,17 +173,23 @@ function NodeMesh({ node }: { node: GraphNode }): ReactElement {
   return (
     <group position={[node.x, node.y, node.z ?? 0]}>
       <mesh>
-        <sphereGeometry args={[focus ? 0.24 : 0.18, 28, 18]} />
+        <sphereGeometry args={[focus ? 0.23 : 0.2, 28, 18]} />
         <meshStandardMaterial
           color={color}
-          roughness={focus ? 0.32 : 0.62}
+          roughness={focus ? 0.32 : 0.55}
           metalness={0.06}
           emissive={color}
-          emissiveIntensity={focus ? 0.28 : 0.04}
+          emissiveIntensity={focus ? 0.32 : 0.06}
         />
       </mesh>
-      <sprite position={[0, focus ? 0.52 : 0.46, 0]} scale={[1.05, 0.44, 1]}>
-        <spriteMaterial map={texture} transparent depthWrite={false} opacity={focus ? 1 : 0.92} />
+      {tone === "active" || tone === "written" ? (
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.34, 0.014, 8, 40]} />
+          <meshStandardMaterial color="#f3d48a" emissive="#f3d48a" emissiveIntensity={0.45} roughness={0.35} />
+        </mesh>
+      ) : null}
+      <sprite position={[0, 0.56, 0]} scale={[1.15, 0.48, 1]}>
+        <spriteMaterial map={texture} transparent depthWrite={false} opacity={1} />
       </sprite>
     </group>
   );

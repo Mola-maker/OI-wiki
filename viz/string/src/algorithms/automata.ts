@@ -1,6 +1,6 @@
 import { check } from "../engine/check";
 import type { GraphEdge, GraphView, Step, Tone, Walkthrough } from "../engine/types";
-import { layoutByDepth } from "./layout";
+import { layoutTrie } from "./layout";
 
 type TrieNode = {
   id: number;
@@ -42,7 +42,12 @@ function trieGraph(
   fail: number[] | null,
 ): GraphView {
   const shown = nodes.filter((node) => node.id <= visible);
-  const pos = layoutByDepth(shown.map((node) => ({ id: String(node.id), depth: node.depth })));
+  const pos = layoutTrie(
+    shown.map((node) => ({
+      id: String(node.id),
+      parent: node.parent >= 0 && node.parent <= visible ? String(node.parent) : null,
+    })),
+  );
   const edges: GraphEdge[] = shown
     .filter((node) => node.parent >= 0 && node.parent <= visible)
     .map((node) => ({

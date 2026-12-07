@@ -9,9 +9,9 @@ type State = {
 
 export function samPosition(id: number, len: number): { x: number; y: number; z: number } {
   return {
-    x: (id - 3.5) * 1.45,
-    y: len * 1.15,
-    z: id % 2 === 0 ? 0.45 : -0.45,
+    x: (id - 3.5) * 1.65,
+    y: len * 1.28,
+    z: 0,
   };
 }
 

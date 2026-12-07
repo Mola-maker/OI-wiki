@@ -3,12 +3,12 @@ import { cloneTable, makeTable, paint, settle } from "../engine/table";
 import type { GraphView, Step, Walkthrough } from "../engine/types";
 
 export const PARTY_POS: Record<number, [number, number, number]> = {
-  1: [0, 2.2, 0],
-  2: [-1.8, 0.4, 0.2],
-  3: [1.8, 0.4, -0.2],
-  4: [-2.6, -1.5, 0.5],
-  5: [-0.9, -1.5, -0.3],
-  6: [1.8, -1.5, 0.2],
+  1: [0, 2.3, 0],
+  2: [-2.4, 0.5, 0],
+  3: [2.4, 0.5, 0],
+  4: [-3.4, -1.5, 0],
+  5: [-1.4, -1.5, 0],
+  6: [2.4, -1.5, 0],
 };
 
 const PARTY_HAPPY: Record<number, number> = { 1: 10, 2: 1, 3: 8, 4: 4, 5: 5, 6: 2 };
@@ -116,10 +116,10 @@ function party(): Walkthrough {
 }
 
 export const REROOT_POS: Record<number, [number, number, number]> = {
-  1: [0, 1.7, 0],
-  2: [-1.6, 0, 0.25],
-  3: [1.6, 0, -0.2],
-  4: [-2.5, -1.7, 0.15],
+  1: [0, 1.8, 0],
+  2: [-1.9, 0.15, 0],
+  3: [1.9, 0.15, 0],
+  4: [-3.2, -1.55, 0],
 };
 
 function reroot(): Walkthrough {

@@ -96,9 +96,21 @@ export function walkthroughToSvg(data: Walkthrough, stepIndex: number): string {
         continue;
       }
       const color = edgeStroke(edge);
-      parts.push(
-        `<line x1="${sx(from.x)}" y1="${sy(from.y)}" x2="${sx(to.x)}" y2="${sy(to.y)}" stroke="${color}" stroke-width="${edge.kind === "fail" ? 2 : 3}"/>`,
-      );
+      const x1 = sx(from.x);
+      const y1 = sy(from.y);
+      const x2 = sx(to.x);
+      const y2 = sy(to.y);
+      if (edge.kind === "fail") {
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2 - 28;
+        parts.push(
+          `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="2"/>`,
+        );
+      } else {
+        parts.push(
+          `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="3"/>`,
+        );
+      }
       if (edge.label) {
         parts.push(
           `<text x="${(sx(from.x) + sx(to.x)) / 2}" y="${(sy(from.y) + sy(to.y)) / 2 - 6}" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="WenQuanYi Micro Hei, sans-serif">${esc(edge.label)}</text>`,

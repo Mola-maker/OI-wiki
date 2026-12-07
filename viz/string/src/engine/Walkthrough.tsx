@@ -82,7 +82,7 @@ function DpTable({ table, enter }: { table: TableView; enter: number }): ReactEl
                 textAlign: "right",
                 paddingRight: 8,
                 fontWeight: 600,
-                color: MUTED,
+                color: row.some((cell) => isFocusTone(cell.tone)) ? ACCENT : MUTED,
                 fontSize: 13,
                 whiteSpace: "nowrap",
               }}
@@ -140,8 +140,8 @@ export function WalkthroughView({ data }: { data: Walkthrough }): ReactElement {
   );
   const hasGraph = step.graph?.mode === "3d";
   const previousGraph = data.steps[stepIndex - 1]?.graph;
-  const canvasWidth = step.table ? 560 : 1080;
-  const canvasHeight = step.table ? 420 : 450;
+  const canvasWidth = step.table ? 500 : 1080;
+  const canvasHeight = step.table ? 390 : 420;
 
   return (
     <AbsoluteFill style={{ background: PAGE_BG, color: INK, fontFamily: FONT }}>
@@ -212,7 +212,7 @@ export function WalkthroughView({ data }: { data: Walkthrough }): ReactElement {
             ) : null}
           </div>
         </div>
-        <div style={{ marginTop: 10, fontSize: 18, lineHeight: 1.5, minHeight: 58, color: "#d5deea" }}>{step.caption}</div>
+        <div style={{ marginTop: 8, fontSize: 18, lineHeight: 1.45, minHeight: 52, color: "#d5deea" }}>{step.caption}</div>
         <div style={{ height: 4, borderRadius: 99, background: "#1c2733", overflow: "hidden" }}>
           <div style={{ width: `${progress * 100}%`, height: "100%", background: ACCENT }} />
         </div>
