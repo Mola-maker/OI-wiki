@@ -127,3 +127,14 @@ Blender 4.2 只提供 `GLB` 和 `GLTF_SEPARATE`。脚本先导出 json + `.bin`�
 - `TreeFilm`：`token.gltf` 摆成的树。分治调用栈以外的搜索树、Minimax 用它。
 
 柱和格子的颜色含义写在每一帧底部。轨迹代码在 `basic/algorithms` 和 `search/algorithms`，不依赖 Remotion，方便对照词条里的循环。
+
+## 视觉约定
+
+后来的章节请沿用 `shared/theme.ts` 和 `shared/motion.ts`，不要另起一套颜色或镜头。
+
+- 底色 `theme.bg`（`#0c1220`），强调色 `theme.accent`（青绿）。角色色在 `ROLE_COLOR`。非当前角色用 `displayColor` 混向底色，当前动作保持饱和。
+- 字用文泉驿微米黑，数字用 `tabular-nums`。标题、步骤胶囊、说明卡片和格子纸条都走 `shared/components/chrome.tsx`。
+- 灯光在 `SceneLights`：暖色主光、冷色辅光、半球光。材质粗糙度见 `materials`，不要再加弹跳或闪烁。
+- 镜头常量在 `cameras`（柱、表格、棋盘、树）。镜头在一步之内保持不动。
+- 一步开始后的 6 帧用 `settle()` 做三次缓出，只插值高度和颜色。算法步骤的顺序和 `stepIndex` 不变。
+- 柱子很多时，间距按 `12.4 / n` 缩小，避免被画幅裁掉。运行时仍只读 `public/assets` 里的 glTF。

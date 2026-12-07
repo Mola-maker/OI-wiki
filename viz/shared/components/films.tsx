@@ -1,9 +1,10 @@
 import {AbsoluteFill, useCurrentFrame} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
-import {stepIndex} from "../frames";
-import {ROLE_COLOR, theme} from "../theme";
+import {HOLD, stepIndex} from "../frames";
+import {settle, stepProgress} from "../motion";
+import {cameras, theme} from "../theme";
 import type {ArrayStep, GridStep, Role, RowsStep, TreeNode, TreeStep} from "../types";
-import {Footer, Header, IndexStrip} from "./chrome";
+import {Chip, Footer, Header, IndexStrip, SideCard} from "./chrome";
 import {Bars, Cells, LookAt, SceneLights, Tokens} from "../three/scene";
 
 const canvasStyle = {background: theme.bg};
@@ -19,16 +20,25 @@ export const ArrayFilm: React.FC<{
   hold?: number;
 }> = ({steps, kicker, source, hold}) => {
   const frame = useCurrentFrame();
-  const index = stepIndex(frame, steps.length, hold);
+  const pace = hold ?? HOLD;
+  const index = stepIndex(frame, steps.length, pace);
   const step = steps[index];
+  const prev = steps[Math.max(0, index - 1)];
+  const t = settle(frame, index, pace);
   return (
     <AbsoluteFill style={canvasStyle}>
       <Header kicker={kicker} title={step.title} step={index + 1} total={steps.length} source={source} />
-      <div style={{position: "absolute", top: 78, left: 0, width: 1280, height: 390}}>
-        <ThreeCanvas width={1280} height={390} camera={{position: [0, 2.5, 8.2], fov: 32}}>
+      <div style={{position: "absolute", top: 84, left: 0, width: 1280, height: 390}}>
+        <ThreeCanvas width={1280} height={390} camera={{position: cameras.bars.position, fov: cameras.bars.fov}}>
           <SceneLights />
-          <LookAt target={[0, 1.15, 0]} />
-          <Bars values={step.values} roles={step.roles} />
+          <LookAt target={cameras.bars.look} />
+          <Bars
+            values={step.values}
+            roles={step.roles}
+            prevValues={prev.values}
+            prevRoles={prev.roles}
+            t={index === 0 ? 1 : t}
+          />
         </ThreeCanvas>
       </div>
       <IndexStrip
@@ -41,7 +51,7 @@ export const ArrayFilm: React.FC<{
         caption={step.caption}
         note={step.note}
         roles={step.roles}
-        progress={(index + 1) / steps.length}
+        progress={stepProgress(frame, index, steps.length, pace)}
       />
     </AbsoluteFill>
   );
@@ -54,9 +64,12 @@ export const RowsFilm: React.FC<{
   hold?: number;
 }> = ({steps, kicker, source, hold}) => {
   const frame = useCurrentFrame();
-  const index = stepIndex(frame, steps.length, hold);
+  const pace = hold ?? HOLD;
+  const index = stepIndex(frame, steps.length, pace);
   const step = steps[index];
+  const prev = steps[Math.max(0, index - 1)];
   const bars = step.bars ?? [];
+  const prevBars = prev.bars ?? [];
   const legend = [
     ...bars.map((bar) => bar.role),
     ...step.rows.flatMap((row) => row.cells.map((cell) => cell.role)),
@@ -65,21 +78,27 @@ export const RowsFilm: React.FC<{
     <AbsoluteFill style={canvasStyle}>
       <Header kicker={kicker} title={step.title} step={index + 1} total={steps.length} source={source} />
       {bars.length > 0 ? (
-        <div style={{position: "absolute", top: 78, left: 0, width: 1280, height: 250}}>
-          <ThreeCanvas width={1280} height={250} camera={{position: [0, 2.2, 7.4], fov: 32}}>
+        <div style={{position: "absolute", top: 84, left: 0, width: 1280, height: 230}}>
+          <ThreeCanvas width={1280} height={230} camera={{position: cameras.rows.position, fov: cameras.rows.fov}}>
             <SceneLights />
-            <LookAt target={[0, 0.9, 0]} />
-            <Bars values={bars.map((bar) => bar.value)} roles={bars.map((bar) => bar.role)} />
+            <LookAt target={cameras.rows.look} />
+            <Bars
+              values={bars.map((bar) => bar.value)}
+              roles={bars.map((bar) => bar.role)}
+              prevValues={prevBars.map((bar) => bar.value)}
+              prevRoles={prevBars.map((bar) => bar.role)}
+              t={index === 0 ? 1 : settle(frame, index, pace)}
+            />
           </ThreeCanvas>
         </div>
       ) : null}
       <div
         style={{
           position: "absolute",
-          top: bars.length > 0 ? 330 : 100,
-          left: 28,
-          right: 28,
-          bottom: 150,
+          top: bars.length > 0 ? 318 : 108,
+          left: 32,
+          right: 32,
+          bottom: 156,
           overflow: "hidden",
           fontFamily: theme.font,
           color: theme.ink,
@@ -87,30 +106,21 @@ export const RowsFilm: React.FC<{
       >
         {step.rows.map((row) => (
           <div key={row.label} style={{display: "flex", gap: 8, alignItems: "center", marginBottom: 8}}>
-            <div style={{width: 88, fontSize: 14, color: theme.muted}}>{row.label}</div>
+            <div style={{width: 92, flex: "0 0 92px", fontSize: 13, color: theme.muted}}>{row.label}</div>
             <div style={{display: "flex", gap: 6, flexWrap: "wrap"}}>
               {row.cells.map((cell, cellIndex) => (
-                <div
-                  key={cellIndex}
-                  style={{
-                    minWidth: 42,
-                    padding: "4px 6px",
-                    borderRadius: 8,
-                    textAlign: "center",
-                    background: "#111827",
-                    border: `2px solid ${roleColor(cell.role)}`,
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                >
-                  {cell.text}
-                </div>
+                <Chip key={cellIndex} text={cell.text} role={cell.role} />
               ))}
             </div>
           </div>
         ))}
       </div>
-      <Footer caption={step.caption} note={step.note} roles={legend} progress={(index + 1) / steps.length} />
+      <Footer
+        caption={step.caption}
+        note={step.note}
+        roles={legend}
+        progress={stepProgress(frame, index, steps.length, pace)}
+      />
     </AbsoluteFill>
   );
 };
@@ -122,40 +132,37 @@ export const GridFilm: React.FC<{
   hold?: number;
 }> = ({steps, kicker, source, hold}) => {
   const frame = useCurrentFrame();
-  const index = stepIndex(frame, steps.length, hold);
+  const pace = hold ?? HOLD;
+  const index = stepIndex(frame, steps.length, pace);
   const step = steps[index];
+  const prev = steps[Math.max(0, index - 1)];
   const legend = step.grid.flat().map((cell) => cell.role);
   return (
     <AbsoluteFill style={canvasStyle}>
       <Header kicker={kicker} title={step.title} step={index + 1} total={steps.length} source={source} />
-      <div style={{position: "absolute", top: 78, left: 0, width: 860, height: 460}}>
-        <ThreeCanvas width={860} height={460} camera={{position: [4.2, 6.4, 7.2], fov: 36}}>
+      <div style={{position: "absolute", top: 84, left: 0, width: 920, height: 460}}>
+        <ThreeCanvas width={920} height={460} camera={{position: cameras.grid.position, fov: cameras.grid.fov}}>
           <SceneLights />
-          <LookAt target={[0, 0, 0]} />
-          <Cells grid={step.grid} />
+          <LookAt target={cameras.grid.look} />
+          <Cells grid={step.grid} prev={prev.grid} t={index === 0 ? 1 : settle(frame, index, pace)} />
         </ThreeCanvas>
       </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 96,
-          right: 24,
-          width: 380,
-          bottom: 168,
-          fontFamily: theme.font,
-          color: theme.ink,
-        }}
-      >
+      <SideCard>
         {(step.side ?? []).map((list) => (
-          <div key={list.label} style={{marginBottom: 14}}>
-            <div style={{fontSize: 13, color: theme.accent, fontWeight: 700}}>{list.label}</div>
-            <div style={{fontSize: 16, lineHeight: 1.45, marginTop: 4}}>
-              {list.items.length ? list.items.join("  ") : "（空）"}
+          <div key={list.label} style={{marginBottom: 16}}>
+            <div style={{fontSize: 12, letterSpacing: 0.6, color: theme.accent, fontWeight: 700}}>{list.label}</div>
+            <div style={{fontSize: 18, lineHeight: 1.5, marginTop: 6, fontVariantNumeric: "tabular-nums"}}>
+              {list.items.length ? list.items.join("   ") : "（空）"}
             </div>
           </div>
         ))}
-      </div>
-      <Footer caption={step.caption} note={step.note} roles={legend} progress={(index + 1) / steps.length} />
+      </SideCard>
+      <Footer
+        caption={step.caption}
+        note={step.note}
+        roles={legend}
+        progress={stepProgress(frame, index, steps.length, pace)}
+      />
     </AbsoluteFill>
   );
 };
@@ -211,7 +218,8 @@ export const TreeFilm: React.FC<{
   hold?: number;
 }> = ({steps, kicker, source, hold}) => {
   const frame = useCurrentFrame();
-  const index = stepIndex(frame, steps.length, hold);
+  const pace = hold ?? HOLD;
+  const index = stepIndex(frame, steps.length, pace);
   const step = steps[index];
   const at = layoutTree(step.nodes, step.root);
   const placed = step.nodes.map((node) => {
@@ -222,10 +230,10 @@ export const TreeFilm: React.FC<{
   return (
     <AbsoluteFill style={canvasStyle}>
       <Header kicker={kicker} title={step.title} step={index + 1} total={steps.length} source={source} />
-      <div style={{position: "absolute", top: 78, left: 0, width: 1280, height: 460}}>
-        <ThreeCanvas width={1280} height={460} camera={{position: [0, 0.2, 8.5], fov: 35}}>
+      <div style={{position: "absolute", top: 84, left: 0, width: 1280, height: 450}}>
+        <ThreeCanvas width={1280} height={450} camera={{position: cameras.tree.position, fov: cameras.tree.fov}}>
           <SceneLights />
-          <LookAt target={[0, 0.2, 0]} />
+          <LookAt target={cameras.tree.look} />
           <Tokens nodes={placed} edges={edges} at={at} />
         </ThreeCanvas>
       </div>
@@ -233,12 +241,8 @@ export const TreeFilm: React.FC<{
         caption={step.caption}
         note={step.note}
         roles={rolesOf([step.nodes.map((node) => node.role)])}
-        progress={(index + 1) / steps.length}
+        progress={stepProgress(frame, index, steps.length, pace)}
       />
     </AbsoluteFill>
   );
 };
-
-function roleColor(role: Role): string {
-  return ROLE_COLOR[role];
-}

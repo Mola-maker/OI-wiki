@@ -2,15 +2,16 @@ import {useMemo} from "react";
 import {useThree} from "@react-three/fiber";
 import * as THREE from "three";
 import type {Role} from "../types";
-import {ROLE_COLOR} from "../theme";
+import {displayColor, materials, mixHex, theme} from "../theme";
 import {barGeometry, cellGeometry, tokenGeometry} from "./geometry";
 
 export const SceneLights: React.FC = () => (
   <>
-    <color attach="background" args={["#0b1220"]} />
-    <ambientLight intensity={0.62} />
-    <directionalLight position={[5, 9, 6]} intensity={1.15} />
-    <directionalLight position={[-6, 4, -3]} intensity={0.35} color="#93c5fd" />
+    <color attach="background" args={[theme.bg]} />
+    <hemisphereLight args={["#e2e8f0", "#0f172a", 0.42]} />
+    <ambientLight intensity={0.28} />
+    <directionalLight position={[7, 11, 5]} intensity={1.2} color="#fff7ed" />
+    <directionalLight position={[-6, 4, -3]} intensity={0.32} color="#99f6e4" />
   </>
 );
 
@@ -20,32 +21,42 @@ export const LookAt: React.FC<{target: [number, number, number]}> = ({target}) =
   return null;
 };
 
-function colorOf(role: Role): string {
-  return ROLE_COLOR[role] ?? ROLE_COLOR.idle;
+function heightFor(value: number, maxV: number): number {
+  return 0.22 + (Math.abs(value) / maxV) * 3.05;
 }
 
-export const Bars: React.FC<{values: number[]; roles: Role[]}> = ({values, roles}) => {
-  const maxV = Math.max(1, ...values.map((value) => Math.abs(value)));
-  const gap = 1.2;
+export const Bars: React.FC<{
+  values: number[];
+  roles: Role[];
+  prevValues?: number[];
+  prevRoles?: Role[];
+  t?: number;
+}> = ({values, roles, prevValues, prevRoles, t = 1}) => {
+  const maxV = Math.max(1, ...values.map((value) => Math.abs(value)), ...(prevValues ?? []).map((value) => Math.abs(value)));
+  const gap = Math.min(1.16, 12.4 / Math.max(values.length, 1));
+  const width = Math.min(0.7, gap * 0.62);
   const origin = -((values.length - 1) * gap) / 2;
   return (
     <group>
-      <gridHelper args={[14, 14, "#1e293b", "#162033"]} position={[0, 0, 0]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.015, 0]}>
+        <planeGeometry args={[16, 9]} />
+        <meshStandardMaterial color="#10182a" roughness={1} metalness={0} />
+      </mesh>
+      <gridHelper args={[12, 12, "#1e293b", "#172033"]} position={[0, 0, 0]} />
       {values.map((value, index) => {
-        const height = 0.28 + (Math.abs(value) / maxV) * 3.15;
+        const from = prevValues && prevValues.length === values.length ? prevValues[index] : value;
+        const height = heightFor(from, maxV) + (heightFor(value, maxV) - heightFor(from, maxV)) * t;
+        const fromRole = prevRoles && prevRoles.length === roles.length ? prevRoles[index] : roles[index];
+        const color = mixHex(displayColor(fromRole ?? "idle"), displayColor(roles[index] ?? "idle"), t);
         const x = origin + index * gap;
         return (
-          <mesh
-            key={index}
-            geometry={barGeometry}
-            position={[x, height / 2, 0]}
-            scale={[0.72, height, 0.72]}
-            castShadow
-          >
+          <mesh key={index} geometry={barGeometry} position={[x, height / 2, 0]} scale={[width, height, width]}>
             <meshStandardMaterial
-              color={colorOf(roles[index] ?? "idle")}
-              roughness={0.38}
-              metalness={0.06}
+              color={color}
+              roughness={materials.roughness}
+              metalness={materials.metalness}
+              emissive={color}
+              emissiveIntensity={materials.restEmissive + (materials.focusEmissive - materials.restEmissive) * t * (roles[index] === "idle" ? 0.2 : 1)}
             />
           </mesh>
         );
@@ -56,7 +67,9 @@ export const Bars: React.FC<{values: number[]; roles: Role[]}> = ({values, roles
 
 export const Cells: React.FC<{
   grid: {role: Role; text?: string}[][];
-}> = ({grid}) => {
+  prev?: {role: Role; text?: string}[][];
+  t?: number;
+}> = ({grid, prev, t = 1}) => {
   const rows = grid.length;
   const cols = grid[0]?.length ?? 0;
   const pitch = 1.28;
@@ -64,27 +77,31 @@ export const Cells: React.FC<{
   const z0 = ((rows - 1) * pitch) / 2;
   return (
     <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]}>
+        <planeGeometry args={[14, 14]} />
+        <meshStandardMaterial color="#10182a" roughness={1} metalness={0} />
+      </mesh>
       {grid.map((row, r) =>
         row.map((cell, c) => {
+          const before = prev?.[r]?.[c];
+          const color = mixHex(displayColor(before?.role ?? cell.role), displayColor(cell.role), t);
+          const focus = cell.role === "current" || cell.role === "found" || cell.role === "collision" || cell.role === "take";
+          const wasFocus =
+            before?.role === "current" || before?.role === "found" || before?.role === "collision" || before?.role === "take";
+          const lift = (wasFocus ? 1 : 0) + ((focus ? 1 : 0) - (wasFocus ? 1 : 0)) * t;
           const wall = cell.role === "wall";
           return (
             <group key={`${r}-${c}`} position={[x0 + c * pitch, 0, z0 - r * pitch]}>
-              <mesh
-                geometry={cellGeometry}
-                position={[0, wall ? 0.08 : 0.12, 0]}
-                scale={[0.94, wall ? 0.7 : 1, 0.94]}
-              >
+              <mesh geometry={cellGeometry} position={[0, 0.1 + lift * 0.07, 0]} scale={[0.92, wall ? 0.55 : 1, 0.92]}>
                 <meshStandardMaterial
-                  color={colorOf(cell.role)}
-                  roughness={0.45}
-                  metalness={0.05}
-                  emissive={colorOf(cell.role)}
-                  emissiveIntensity={cell.role === "current" || cell.role === "found" ? 0.25 : 0.05}
+                  color={color}
+                  roughness={materials.roughness}
+                  metalness={materials.metalness}
+                  emissive={color}
+                  emissiveIntensity={focus ? materials.focusEmissive : materials.restEmissive}
                 />
               </mesh>
-              {cell.text ? (
-                <LabelSprite text={cell.text} position={[0, 0.55, 0]} />
-              ) : null}
+              {cell.text ? <LabelSprite text={cell.text} position={[0, 0.46 + lift * 0.07, 0]} scale={[0.72, 0.32, 1]} /> : null}
             </group>
           );
         }),
@@ -99,34 +116,40 @@ export const Tokens: React.FC<{
   at: Map<string, {x: number; y: number}>;
 }> = ({nodes, edges, at}) => {
   const lines = useMemo(() => {
-    return edges.map((edge) => {
+    return edges.flatMap((edge) => {
       const p = at.get(edge.a);
       const q = at.get(edge.b);
-      if (!p || !q) return null;
+      if (!p || !q) return [];
       const geo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(p.x, p.y, 0),
         new THREE.Vector3(q.x, q.y, 0),
       ]);
-      const mat = new THREE.LineBasicMaterial({color: "#64748b"});
-      return new THREE.Line(geo, mat);
+      const mat = new THREE.LineBasicMaterial({color: "#94a3b8", transparent: true, opacity: 0.55});
+      return [new THREE.Line(geo, mat)];
     });
   }, [at, edges]);
 
   return (
     <group>
-      {lines.map((line, index) => (line ? <primitive key={index} object={line} /> : null))}
+      {lines.map((line, index) => (
+        <primitive key={index} object={line} />
+      ))}
       {nodes.map((node) => (
         <group key={node.id} position={[node.x, node.y, 0]}>
-          <mesh geometry={tokenGeometry} scale={[0.72, 0.72, 0.72]}>
+          <mesh geometry={tokenGeometry} scale={[0.58, 0.58, 0.58]}>
             <meshStandardMaterial
-              color={colorOf(node.role)}
-              roughness={0.35}
-              metalness={0.08}
-              emissive={colorOf(node.role)}
-              emissiveIntensity={0.12}
+              color={displayColor(node.role)}
+              roughness={materials.roughness}
+              metalness={materials.metalness}
+              emissive={displayColor(node.role)}
+              emissiveIntensity={node.role === "idle" || node.role === "prune" ? materials.restEmissive : materials.focusEmissive}
             />
           </mesh>
-          <LabelSprite text={node.label} position={[0, -0.7, 0]} scale={[1.5, 0.7, 1]} />
+          <LabelSprite
+            text={node.label}
+            position={[0, node.label.includes("\n") ? -0.78 : -0.52, 0]}
+            scale={node.label.includes("\n") ? [1.35, 0.72, 1] : [0.48, 0.24, 1]}
+          />
         </group>
       ))}
     </group>
@@ -139,21 +162,31 @@ const LabelSprite: React.FC<{
   scale?: [number, number, number];
 }> = ({text, position, scale = [0.95, 0.42, 1]}) => {
   const texture = useMemo(() => {
+    const lines = text.split("\n");
+    const fontSize = lines.length > 2 ? 42 : lines.length > 1 ? 46 : lines[0].length > 4 ? 48 : 64;
+    const measure = document.createElement("canvas").getContext("2d");
+    if (!measure) return null;
+    measure.font = `700 ${fontSize}px "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif`;
+    const textWidth = Math.max(...lines.map((line) => measure.measureText(line).width), 28);
+    const padX = 18;
+    const lineH = fontSize + 8;
+    const boxW = Math.ceil(textWidth + padX * 2);
+    const boxH = Math.ceil(lines.length * lineH + 20);
     const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 256;
+    canvas.width = boxW;
+    canvas.height = boxH;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    roundRect(ctx, 1, 1, boxW - 2, boxH - 2, 12);
+    ctx.fillStyle = "rgba(8, 12, 20, 0.86)";
+    ctx.fill();
     ctx.fillStyle = "#f8fafc";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const lines = text.split("\n");
-    const fontSize = lines.length > 2 ? 48 : lines.length > 1 ? 58 : 84;
     ctx.font = `700 ${fontSize}px "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif`;
     lines.forEach((line, index) => {
-      const y = canvas.height / 2 + (index - (lines.length - 1) / 2) * (fontSize + 8);
-      ctx.fillText(line, canvas.width / 2, y);
+      const y = boxH / 2 + (index - (lines.length - 1) / 2) * lineH;
+      ctx.fillText(line, boxW / 2, y);
     });
     const map = new THREE.CanvasTexture(canvas);
     map.needsUpdate = true;
@@ -166,3 +199,20 @@ const LabelSprite: React.FC<{
     </sprite>
   );
 };
+
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
