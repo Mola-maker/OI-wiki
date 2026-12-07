@@ -25,7 +25,7 @@ function Gallery() {
   }, [walk.id]);
 
   return (
-    <div style={{ fontFamily: FONT, background: "#f1f5f9", minHeight: "100vh", color: "#0f172a" }}>
+    <div style={{ fontFamily: FONT, background: "#eef2f6", minHeight: "100vh", color: "#0f172a" }}>
       <header style={{ padding: "28px 32px 8px" }}>
         <div style={{ fontSize: 13, color: "#64748b" }}>OI Wiki · docs/graph</div>
         <h1 style={{ margin: "4px 0 8px", fontSize: 32 }}>图论过程可视化</h1>

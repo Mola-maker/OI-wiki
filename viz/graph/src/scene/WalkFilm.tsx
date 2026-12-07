@@ -1,21 +1,29 @@
-import { useThree } from "@react-three/fiber";
 import { ThreeCanvas } from "@remotion/three";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { walkById } from "../catalog";
-import { STEP_FRAMES } from "../theme";
+import { BLEND_FRAMES, INK, MUTED, PAPER, STEP_FRAMES, easeOutCubic } from "../theme";
 import { GraphScene } from "./GraphScene";
 
 const FONT =
   '"Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", sans-serif';
 
+const card: React.CSSProperties = {
+  background: "rgba(255,255,255,0.94)",
+  border: "1px solid rgba(15,23,42,0.06)",
+  borderRadius: 14,
+  boxShadow: "0 8px 24px rgba(15,23,42,0.06)",
+};
+
 export const WalkFilm: React.FC<{ walkId: string }> = ({ walkId }) => {
   const walk = walkById(walkId);
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
-  const idx = Math.min(walk.steps.length - 1, Math.floor(frame / STEP_FRAMES));
-  const step = walk.steps[idx];
-  const local = frame % STEP_FRAMES;
-  const appear = Math.min(1, local / 8);
+  const index = Math.min(walk.steps.length - 1, Math.floor(frame / STEP_FRAMES));
+  const local = frame - index * STEP_FRAMES;
+  const blend = index === 0 ? 1 : easeOutCubic(Math.min(1, local / BLEND_FRAMES));
+  const step = walk.steps[index];
+  const prev = walk.steps[Math.max(0, index - 1)];
+  const progress = (index + Math.min(1, local / STEP_FRAMES)) / walk.steps.length;
 
   return (
     <div
@@ -23,63 +31,48 @@ export const WalkFilm: React.FC<{ walkId: string }> = ({ walkId }) => {
         width,
         height,
         position: "relative",
-        background: "#e8eef5",
+        background: PAPER,
         fontFamily: FONT,
-        color: "#0f172a",
+        color: INK,
       }}
     >
       <ThreeCanvas
         width={width}
         height={height}
-        camera={{ fov: 38, position: [0.2, 7.8, 10.4], near: 0.1, far: 80 }}
+        camera={{ fov: 36, position: [0.2, 8, 11], near: 0.1, far: 80 }}
         style={{ width: "100%", height: "100%" }}
       >
-        <color attach="background" args={["#e8eef5"]} />
-        <CameraLook />
-        <GraphScene graph={walk.graph} step={step} />
+        <color attach="background" args={[PAPER]} />
+        <GraphScene graph={walk.graph} step={step} prev={prev} blend={blend} />
       </ThreeCanvas>
       <div
         style={{
           position: "absolute",
-          left: 28,
-          right: 28,
-          top: 22,
+          left: 24,
+          right: 24,
+          top: 20,
           display: "flex",
           justifyContent: "space-between",
-          gap: 16,
+          alignItems: "flex-start",
+          gap: 12,
           pointerEvents: "none",
         }}
       >
-        <div
-          style={{
-            background: "rgba(255,255,255,0.92)",
-            borderRadius: 16,
-            padding: "14px 18px",
-            maxWidth: 760,
-            boxShadow: "0 10px 30px rgba(15,23,42,0.08)",
-          }}
-        >
-          <div style={{ fontSize: 13, letterSpacing: 0.4, color: "#64748b" }}>
+        <div style={{ ...card, padding: "12px 16px", maxWidth: 460 }}>
+          <div style={{ fontSize: 12, letterSpacing: 0.6, color: MUTED }}>
             {walk.group} · {walk.title}
           </div>
-          <div style={{ fontSize: 28, fontWeight: 760, marginTop: 2 }}>{step.title}</div>
+          <div style={{ marginTop: 2, fontSize: 22, fontWeight: 650, letterSpacing: -0.2 }}>{step.title}</div>
         </div>
-        <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-          {step.panels.map((p) => (
-            <div
-              key={p.title}
-              style={{
-                background: "rgba(255,255,255,0.92)",
-                borderRadius: 16,
-                padding: "12px 14px",
-                minWidth: 180,
-                maxWidth: 280,
-                boxShadow: "0 10px 30px rgba(15,23,42,0.08)",
-              }}
-            >
-              <div style={{ fontSize: 13, color: "#64748b", marginBottom: 6 }}>{p.title}</div>
-              {p.lines.map((line, lineIndex) => (
-                <div key={`${p.title}-${lineIndex}`} style={{ fontSize: 15, lineHeight: 1.45, fontVariantNumeric: "tabular-nums" }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "flex-start", justifyContent: "flex-end", flexWrap: "wrap", maxWidth: 560 }}>
+          {step.panels.map((panel) => (
+            <div key={panel.title} style={{ ...card, padding: "10px 12px", minWidth: 148, maxWidth: 220 }}>
+              <div style={{ fontSize: 11, letterSpacing: 0.4, color: MUTED, marginBottom: 4 }}>{panel.title}</div>
+              {panel.lines.map((line, lineIndex) => (
+                <div
+                  key={`${panel.title}-${lineIndex}`}
+                  style={{ fontSize: 13, lineHeight: 1.4, fontVariantNumeric: "tabular-nums", color: INK }}
+                >
                   {line}
                 </div>
               ))}
@@ -90,38 +83,25 @@ export const WalkFilm: React.FC<{ walkId: string }> = ({ walkId }) => {
       <div
         style={{
           position: "absolute",
-          left: 28,
-          right: 28,
-          bottom: 22,
-          background: "rgba(255,255,255,0.94)",
-          borderRadius: 16,
-          padding: "14px 18px 12px",
-          boxShadow: "0 10px 30px rgba(15,23,42,0.08)",
-          opacity: appear,
+          left: 24,
+          right: 24,
+          bottom: 18,
+          ...card,
+          padding: "12px 16px 10px",
           pointerEvents: "none",
         }}
       >
-        <div style={{ fontSize: 18, lineHeight: 1.55 }}>{step.narration}</div>
-        <div style={{ marginTop: 10, height: 6, borderRadius: 99, background: "#e2e8f0" }}>
-          <div
-            style={{
-              width: `${((idx + 1) / walk.steps.length) * 100}%`,
-              height: "100%",
-              borderRadius: 99,
-              background: "#2563eb",
-            }}
-          />
-        </div>
-        <div style={{ marginTop: 6, fontSize: 12, color: "#64748b" }}>
-          第 {idx + 1} / {walk.steps.length} 步
+        <div style={{ fontSize: 16, lineHeight: 1.55, color: "#1e293b" }}>{step.narration}</div>
+        <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ flex: 1, height: 4, borderRadius: 99, background: "#e2e8f0" }}>
+            <div style={{ width: `${progress * 100}%`, height: "100%", borderRadius: 99, background: "#1d4ed8" }} />
+          </div>
+          <div style={{ fontSize: 12, color: MUTED, fontVariantNumeric: "tabular-nums", minWidth: 72, textAlign: "right" }}>
+            {index + 1} / {walk.steps.length}
+          </div>
         </div>
       </div>
     </div>
   );
 };
 
-function CameraLook() {
-  const camera = useThree((s) => s.camera);
-  camera.lookAt(0, 0.15, 0);
-  return null;
-}

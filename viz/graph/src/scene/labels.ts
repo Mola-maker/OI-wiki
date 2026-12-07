@@ -27,18 +27,23 @@ function makeLabel(text: string, sub: string): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-  roundRect(ctx, 16, 28, 480, sub ? 200 : 160, 36);
+  const h = sub ? 188 : 132;
+  const y = sub ? 34 : 62;
+  ctx.fillStyle = "rgba(255,255,255,0.96)";
+  roundRect(ctx, 36, y, 440, h, 28);
   ctx.fill();
-  ctx.fillStyle = "#f8fafc";
+  ctx.strokeStyle = "rgba(15,23,42,0.10)";
+  ctx.lineWidth = 4;
+  ctx.stroke();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "bold 92px sans-serif";
-  ctx.fillText(text, 256, sub ? 100 : 128);
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "700 78px sans-serif";
+  ctx.fillText(text, 256, sub ? 96 : y + h / 2);
   if (sub) {
-    ctx.font = "54px sans-serif";
-    ctx.fillStyle = "#fde68a";
-    ctx.fillText(sub, 256, 176);
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 40px sans-serif";
+    ctx.fillText(sub, 256, 168);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.needsUpdate = true;
