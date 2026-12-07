@@ -18,7 +18,7 @@ export const cameras = {
   rows: {position: [0, 2.15, 7.8] as [number, number, number], fov: 30, look: [0, 0.85, 0] as [number, number, number]},
   /** Slightly elevated three-quarter view. Stable across steps; do not animate it. */
   grid: {position: [2.6, 7.4, 6.4] as [number, number, number], fov: 34, look: [0, 0, 0] as [number, number, number]},
-  tree: {position: [0, 0.15, 9.2] as [number, number, number], fov: 33, look: [0, 0.15, 0] as [number, number, number]},
+  tree: {position: [0, 0.15, 10.6] as [number, number, number], fov: 33, look: [0, 0.15, 0] as [number, number, number]},
 };
 
 export const materials = {

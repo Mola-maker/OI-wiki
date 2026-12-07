@@ -161,6 +161,7 @@ export const GridFilm: React.FC<{
         caption={step.caption}
         note={step.note}
         roles={legend}
+        vivid={legend.includes("prune") ? ["prune"] : undefined}
         progress={stepProgress(frame, index, steps.length, pace)}
       />
     </AbsoluteFill>
@@ -207,8 +208,180 @@ function layoutTree(nodes: TreeNode[], root: string): Map<string, {x: number; y:
     maxX = Math.max(maxX, point.x);
   }
   const mid = (minX + maxX) / 2;
-  for (const [id, point] of pos) pos.set(id, {x: (point.x - mid) * 1.35, y: point.y + 1.4});
+  for (const [id, point] of pos) pos.set(id, {x: (point.x - mid) * 1.05, y: point.y + 1.4});
+  const missing = nodes.filter((node) => !pos.has(node.id));
+  // A flat list (tournament "取出优胜者") has no edges from the root.
+  // Lay those nodes in one row instead of stacking them on the origin.
+  if (missing.length > 0 && missing.length >= nodes.length - 1) {
+    nodes.forEach((node, index) => {
+      pos.set(node.id, {
+        x: (index - (nodes.length - 1) / 2) * 1.15,
+        y: 0.15,
+      });
+    });
+  }
   return pos;
+}
+
+type PlacedNode = {
+  id: string;
+  label: string;
+  role: Role;
+  x: number;
+  y: number;
+  childIds: string[];
+};
+
+function placeTree(step: TreeStep): PlacedNode[] {
+  const at = layoutTree(step.nodes, step.root);
+  return step.nodes.map((node) => {
+    const point = at.get(node.id) ?? {x: 0, y: 0};
+    return {id: node.id, label: node.label, role: node.role, x: point.x, y: point.y, childIds: node.children};
+  });
+}
+
+function blendTree(prev: PlacedNode[], next: PlacedNode[], t: number): {
+  nodes: {
+    key: string;
+    label: string;
+    role: Role;
+    fromRole: Role;
+    x: number;
+    y: number;
+    opacity: number;
+    colorT: number;
+  }[];
+  edges: {key: string; x1: number; y1: number; x2: number; y2: number; opacity: number}[];
+} {
+  const used = new Set<number>();
+  const prevById = new Map(prev.map((node, index) => [node.id, index]));
+  const matchOfNext: Array<number | null> = next.map(() => null);
+  next.forEach((node, index) => {
+    const byId = prevById.get(node.id);
+    if (byId !== undefined && !used.has(byId)) {
+      used.add(byId);
+      matchOfNext[index] = byId;
+    }
+  });
+  const nextLeaves = next
+    .map((node, index) => index)
+    .filter((index) => matchOfNext[index] === null && next[index].childIds.length === 0);
+  const prevLeaves = prev
+    .map((node, index) => index)
+    .filter((index) => !used.has(index) && prev[index].childIds.length === 0);
+  for (let k = 0; k < Math.min(nextLeaves.length, prevLeaves.length); k++) {
+    matchOfNext[nextLeaves[k]] = prevLeaves[k];
+    used.add(prevLeaves[k]);
+  }
+  next.forEach((node, index) => {
+    if (matchOfNext[index] !== null) return;
+    const byLabel = prev.findIndex((item, itemIndex) => !used.has(itemIndex) && item.label === node.label);
+    if (byLabel >= 0) {
+      used.add(byLabel);
+      matchOfNext[index] = byLabel;
+    }
+  });
+
+  const nodes: {
+    key: string;
+    label: string;
+    role: Role;
+    fromRole: Role;
+    x: number;
+    y: number;
+    opacity: number;
+    colorT: number;
+  }[] = [];
+  const posByNext = new Map<string, {x: number; y: number}>();
+  const posByPrev = new Map<string, {x: number; y: number}>();
+  const prevIdOfNext = new Map<string, string>();
+
+  next.forEach((node, index) => {
+    const matched = matchOfNext[index];
+    if (matched !== null) {
+      const from = prev[matched];
+      const x = from.x + (node.x - from.x) * t;
+      const y = from.y + (node.y - from.y) * t;
+      posByNext.set(node.id, {x, y});
+      posByPrev.set(from.id, {x, y});
+      prevIdOfNext.set(node.id, from.id);
+      nodes.push({
+        key: node.id,
+        label: t < 0.5 && from.label !== node.label ? from.label : node.label,
+        role: node.role,
+        fromRole: from.role,
+        x,
+        y,
+        opacity: 1,
+        colorT: t,
+      });
+    } else {
+      posByNext.set(node.id, {x: node.x, y: node.y});
+      nodes.push({
+        key: node.id,
+        label: node.label,
+        role: node.role,
+        fromRole: node.role,
+        x: node.x,
+        y: node.y,
+        opacity: t,
+        colorT: 1,
+      });
+    }
+  });
+  prev.forEach((node, index) => {
+    if (used.has(index)) return;
+    posByPrev.set(node.id, {x: node.x, y: node.y});
+    nodes.push({
+      key: `out-${node.id}`,
+      label: node.label,
+      role: node.role,
+      fromRole: node.role,
+      x: node.x,
+      y: node.y,
+      opacity: Math.max(0, 1 - t * 1.8),
+      colorT: 1,
+    });
+  });
+
+  const edges: {key: string; x1: number; y1: number; x2: number; y2: number; opacity: number}[] = [];
+  const reused = new Set<string>();
+  for (const node of next) {
+    for (const child of node.childIds) {
+      const a = posByNext.get(node.id);
+      const b = posByNext.get(child);
+      if (!a || !b) continue;
+      const parentPrev = prevIdOfNext.get(node.id);
+      const childPrev = prevIdOfNext.get(child);
+      const existed =
+        parentPrev !== undefined &&
+        childPrev !== undefined &&
+        prev.some((item) => item.id === parentPrev && item.childIds.includes(childPrev));
+      if (existed && parentPrev && childPrev) reused.add(`${parentPrev}>${childPrev}`);
+      edges.push({
+        key: `${node.id}>${child}`,
+        x1: a.x,
+        y1: a.y,
+        x2: b.x,
+        y2: b.y,
+        opacity: existed ? 1 : t,
+      });
+    }
+  }
+  for (const node of prev) {
+    for (const child of node.childIds) {
+      const key = `${node.id}>${child}`;
+      if (reused.has(key)) continue;
+      const a = posByPrev.get(node.id);
+      const b = posByPrev.get(child);
+      if (!a || !b) continue;
+      edges.push({key: `out-${key}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, opacity: Math.max(0, 1 - t * 1.8)});
+    }
+  }
+  return {
+    nodes: nodes.filter((node) => node.opacity > 0.02),
+    edges: edges.filter((edge) => edge.opacity > 0.02),
+  };
 }
 
 export const TreeFilm: React.FC<{
@@ -221,12 +394,10 @@ export const TreeFilm: React.FC<{
   const pace = hold ?? HOLD;
   const index = stepIndex(frame, steps.length, pace);
   const step = steps[index];
-  const at = layoutTree(step.nodes, step.root);
-  const placed = step.nodes.map((node) => {
-    const point = at.get(node.id) ?? {x: 0, y: 0};
-    return {...node, x: point.x, y: point.y};
-  });
-  const edges = step.nodes.flatMap((node) => node.children.map((child) => ({a: node.id, b: child})));
+  const placed = placeTree(step);
+  const previous = index === 0 ? placed : placeTree(steps[index - 1]);
+  const t = index === 0 ? 1 : settle(frame, index, pace);
+  const blended = blendTree(previous, placed, t);
   return (
     <AbsoluteFill style={canvasStyle}>
       <Header kicker={kicker} title={step.title} step={index + 1} total={steps.length} source={source} />
@@ -234,7 +405,7 @@ export const TreeFilm: React.FC<{
         <ThreeCanvas width={1280} height={450} camera={{position: cameras.tree.position, fov: cameras.tree.fov}}>
           <SceneLights />
           <LookAt target={cameras.tree.look} />
-          <Tokens nodes={placed} edges={edges} at={at} />
+          <Tokens nodes={blended.nodes} edges={blended.edges} />
         </ThreeCanvas>
       </div>
       <Footer

@@ -84,10 +84,20 @@ export const Cells: React.FC<{
       {grid.map((row, r) =>
         row.map((cell, c) => {
           const before = prev?.[r]?.[c];
-          const color = mixHex(displayColor(before?.role ?? cell.role), displayColor(cell.role), t);
-          const focus = cell.role === "current" || cell.role === "found" || cell.role === "collision" || cell.role === "take";
+          const shown = (role: Role) => (role === "prune" ? "current" : role);
+          const color = mixHex(displayColor(shown(before?.role ?? cell.role)), displayColor(shown(cell.role)), t);
+          const focus =
+            cell.role === "current" ||
+            cell.role === "found" ||
+            cell.role === "collision" ||
+            cell.role === "take" ||
+            cell.role === "prune";
           const wasFocus =
-            before?.role === "current" || before?.role === "found" || before?.role === "collision" || before?.role === "take";
+            before?.role === "current" ||
+            before?.role === "found" ||
+            before?.role === "collision" ||
+            before?.role === "take" ||
+            before?.role === "prune";
           const lift = (wasFocus ? 1 : 0) + ((focus ? 1 : 0) - (wasFocus ? 1 : 0)) * t;
           const wall = cell.role === "wall";
           return (
@@ -111,47 +121,65 @@ export const Cells: React.FC<{
 };
 
 export const Tokens: React.FC<{
-  nodes: {id: string; label: string; role: Role; x: number; y: number}[];
-  edges: {a: string; b: string}[];
-  at: Map<string, {x: number; y: number}>;
-}> = ({nodes, edges, at}) => {
+  nodes: {
+    key: string;
+    label: string;
+    role: Role;
+    fromRole: Role;
+    x: number;
+    y: number;
+    opacity: number;
+    colorT: number;
+  }[];
+  edges: {key: string; x1: number; y1: number; x2: number; y2: number; opacity: number}[];
+}> = ({nodes, edges}) => {
   const lines = useMemo(() => {
-    return edges.flatMap((edge) => {
-      const p = at.get(edge.a);
-      const q = at.get(edge.b);
-      if (!p || !q) return [];
+    return edges.map((edge) => {
       const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(p.x, p.y, 0),
-        new THREE.Vector3(q.x, q.y, 0),
+        new THREE.Vector3(edge.x1, edge.y1, 0),
+        new THREE.Vector3(edge.x2, edge.y2, 0),
       ]);
-      const mat = new THREE.LineBasicMaterial({color: "#94a3b8", transparent: true, opacity: 0.55});
-      return [new THREE.Line(geo, mat)];
+      const mat = new THREE.LineBasicMaterial({
+        color: "#94a3b8",
+        transparent: true,
+        opacity: 0.55 * edge.opacity,
+      });
+      return new THREE.Line(geo, mat);
     });
-  }, [at, edges]);
+  }, [edges]);
 
   return (
     <group>
       {lines.map((line, index) => (
-        <primitive key={index} object={line} />
+        <primitive key={edges[index]?.key ?? index} object={line} />
       ))}
-      {nodes.map((node) => (
-        <group key={node.id} position={[node.x, node.y, 0]}>
-          <mesh geometry={tokenGeometry} scale={[0.58, 0.58, 0.58]}>
-            <meshStandardMaterial
-              color={displayColor(node.role)}
-              roughness={materials.roughness}
-              metalness={materials.metalness}
-              emissive={displayColor(node.role)}
-              emissiveIntensity={node.role === "idle" || node.role === "prune" ? materials.restEmissive : materials.focusEmissive}
-            />
-          </mesh>
-          <LabelSprite
-            text={node.label}
-            position={[0, node.label.includes("\n") ? -0.78 : -0.52, 0]}
-            scale={node.label.includes("\n") ? [1.35, 0.72, 1] : [0.48, 0.24, 1]}
-          />
-        </group>
-      ))}
+      {nodes.map((node) => {
+        const color = mixHex(displayColor(node.fromRole), displayColor(node.role), node.colorT);
+        const multiline = node.label.includes("\n");
+        return (
+          <group key={node.key} position={[node.x, node.y, 0]}>
+            <mesh geometry={tokenGeometry} scale={[0.58, 0.58, 0.58]}>
+              <meshStandardMaterial
+                color={color}
+                transparent
+                opacity={node.opacity}
+                roughness={materials.roughness}
+                metalness={materials.metalness}
+                emissive={color}
+                emissiveIntensity={node.role === "idle" || node.role === "prune" ? materials.restEmissive : materials.focusEmissive}
+              />
+            </mesh>
+            {node.opacity > 0.55 ? (
+              <LabelSprite
+                text={node.label}
+                position={[multiline ? (node.x < -0.2 ? -0.42 : node.x > 0.2 ? 0.42 : 0) : 0, multiline ? -0.72 : -0.52, 0]}
+                scale={multiline ? [0.88, 0.46, 1] : [0.48, 0.24, 1]}
+                opacity={node.opacity}
+              />
+            ) : null}
+          </group>
+        );
+      })}
     </group>
   );
 };
@@ -160,7 +188,8 @@ const LabelSprite: React.FC<{
   text: string;
   position: [number, number, number];
   scale?: [number, number, number];
-}> = ({text, position, scale = [0.95, 0.42, 1]}) => {
+  opacity?: number;
+}> = ({text, position, scale = [0.95, 0.42, 1], opacity = 1}) => {
   const texture = useMemo(() => {
     const lines = text.split("\n");
     const fontSize = lines.length > 2 ? 42 : lines.length > 1 ? 46 : lines[0].length > 4 ? 48 : 64;
@@ -195,7 +224,7 @@ const LabelSprite: React.FC<{
   if (!texture) return null;
   return (
     <sprite position={position} scale={scale}>
-      <spriteMaterial map={texture} transparent depthTest={false} />
+      <spriteMaterial map={texture} transparent depthTest={false} opacity={opacity} />
     </sprite>
   );
 };

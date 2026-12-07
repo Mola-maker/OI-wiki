@@ -1,5 +1,5 @@
 import type {Role} from "../types";
-import {displayColor, ROLE_LABEL, roleWeight, theme} from "../theme";
+import {displayColor, ROLE_COLOR, ROLE_LABEL, roleWeight, theme} from "../theme";
 
 export const Header: React.FC<{
   kicker: string;
@@ -54,7 +54,9 @@ export const Footer: React.FC<{
   note?: string;
   roles: Role[];
   progress: number;
-}> = ({caption, note, roles, progress}) => {
+  /** Roles that should use the current-step color in the legend. */
+  vivid?: Role[];
+}> = ({caption, note, roles, progress, vivid}) => {
   const used = Array.from(new Set(roles)).filter((role) => role !== "idle");
   return (
     <div
@@ -81,7 +83,7 @@ export const Footer: React.FC<{
                 width: 10,
                 height: 10,
                 borderRadius: 3,
-                background: displayColor(role),
+                background: vivid?.includes(role) ? ROLE_COLOR.current : displayColor(role),
                 display: "inline-block",
               }}
             />
