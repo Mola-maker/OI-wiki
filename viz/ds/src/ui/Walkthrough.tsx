@@ -1,6 +1,6 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { catalog } from '../sim/catalog';
-import { BG, FONT, INK, MONO, MUTED } from '../theme';
+import { ACCENT, BG, FONT, INK, MONO, MUTED } from '../theme';
 import { mixEdges, mixNodes, settle } from './mix';
 import { Stage } from './Scene';
 
@@ -20,7 +20,7 @@ function locate(frame: number, specId: string) {
 
 export const Walkthrough: React.FC<{ specId: string }> = ({ specId }) => {
   const frame = useCurrentFrame();
-  const { width, height, durationInFrames } = useVideoConfig();
+  const { width, height } = useVideoConfig();
   const located = locate(frame, specId);
   if (!located) {
     return <AbsoluteFill style={{ backgroundColor: BG }} />;
@@ -31,7 +31,6 @@ export const Walkthrough: React.FC<{ specId: string }> = ({ specId }) => {
   const t = settle(current, local);
   const nodes = mixNodes(previous?.nodes, current.nodes, t);
   const edges = mixEdges(previous?.edges, current.edges, t);
-  const progress = durationInFrames <= 1 ? 1 : frame / (durationInFrames - 1);
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG, fontFamily: FONT, color: INK }}>
@@ -50,51 +49,64 @@ export const Walkthrough: React.FC<{ specId: string }> = ({ specId }) => {
           }}
         >
           <div>
-            <div style={{ fontSize: 15, letterSpacing: 1.4, color: '#93c5fd', fontWeight: 700 }}>
-              {spec.doc} · {spec.id}
+            <div style={{ fontSize: 13, letterSpacing: 0.8, color: ACCENT, fontWeight: 650 }}>
+              {spec.section}
             </div>
-            <div style={{ fontSize: 34, fontWeight: 760, lineHeight: 1.2, marginTop: 4 }}>{current.title}</div>
+            <div style={{ fontSize: 32, fontWeight: 700, lineHeight: 1.25, marginTop: 6 }}>{current.title}</div>
           </div>
-          <div style={{ fontSize: 18, color: MUTED, fontFamily: MONO }}>
+          <div
+            style={{
+              fontSize: 15,
+              color: MUTED,
+              fontFamily: MONO,
+              border: '1px solid rgba(177, 196, 220, 0.28)',
+              borderRadius: 999,
+              padding: '6px 12px',
+              background: 'rgba(12, 18, 28, 0.55)',
+            }}
+          >
             {index + 1} / {spec.steps.length}
           </div>
         </div>
         <div
           style={{
             position: 'absolute',
-            left: 28,
-            right: 28,
-            bottom: 22,
-            background: 'rgba(8, 13, 22, 0.82)',
-            border: '1px solid rgba(148, 163, 184, 0.25)',
-            borderRadius: 16,
-            padding: '16px 20px 14px',
+            left: 32,
+            right: 32,
+            bottom: 20,
+            background: 'rgba(10, 16, 26, 0.9)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            borderRadius: 14,
+            padding: '14px 18px 12px',
           }}
         >
-          <div style={{ fontSize: 22, lineHeight: 1.45 }}>{current.body}</div>
+          <div style={{ fontSize: 20, lineHeight: 1.5, color: INK }}>{current.body}</div>
           {current.code ? (
             <div
               style={{
                 marginTop: 8,
                 fontFamily: MONO,
-                fontSize: 18,
-                color: '#fde68a',
-                lineHeight: 1.4,
+                fontSize: 16,
+                color: '#e4c98a',
+                lineHeight: 1.45,
               }}
             >
               {current.code}
             </div>
           ) : null}
-          <div
-            style={{
-              marginTop: 12,
-              height: 4,
-              borderRadius: 99,
-              background: 'rgba(148,163,184,0.25)',
-              overflow: 'hidden',
-            }}
-          >
-            <div style={{ width: `${progress * 100}%`, height: '100%', background: '#60a5fa' }} />
+          <div style={{ marginTop: 12, display: 'flex', gap: 3 }}>
+            {spec.steps.map((item, stepIndex) => (
+              <div
+                key={`${item.title}-${stepIndex}`}
+                style={{
+                  flex: 1,
+                  height: stepIndex === index ? 5 : 3,
+                  borderRadius: 99,
+                  background: stepIndex === index ? ACCENT : 'rgba(177, 196, 220, 0.28)',
+                  opacity: stepIndex < index ? 0.7 : 1,
+                }}
+              />
+            ))}
           </div>
         </div>
       </AbsoluteFill>
