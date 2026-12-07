@@ -45,10 +45,10 @@ function labelTexture(text: string, sub: string | undefined, tone: Tone): THREE.
   ctx.fillStyle = "#f4f7fb";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "600 52px 'WenQuanYi Micro Hei', sans-serif";
-  ctx.fillText(text, 192, sub ? 68 : 82);
+  ctx.font = "700 78px 'WenQuanYi Micro Hei', sans-serif";
+  ctx.fillText(text, 192, sub ? 64 : 80);
   if (sub) {
-    ctx.font = "500 28px 'WenQuanYi Micro Hei', sans-serif";
+    ctx.font = "500 26px 'WenQuanYi Micro Hei', sans-serif";
     ctx.fillStyle = "#d5deea";
     ctx.fillText(sub, 192, 104);
   }
@@ -81,10 +81,10 @@ function frameOf(graph: GraphView | undefined, width: number, height: number): F
   }
   const aspect = Math.max(width / Math.max(height, 1), 0.4);
   const tan = Math.tan((38 * Math.PI) / 180 / 2);
-  const spanX = Math.max(maxX - minX, 1.2) + 1.6;
-  const spanY = Math.max(maxY - minY, 1.2) + 1.8;
-  const distY = spanY / (2 * tan * 0.82);
-  const distX = spanX / (2 * tan * aspect * 0.82);
+  const spanX = Math.max(maxX - minX, 1) + 1.1;
+  const spanY = Math.max(maxY - minY, 1) + 1.45;
+  const distY = spanY / (2 * tan * 0.9);
+  const distX = spanX / (2 * tan * aspect * 0.9);
   return {
     cx: (minX + maxX) / 2,
     cy: (minY + maxY) / 2,
@@ -104,6 +104,15 @@ function mixFrame(from: Frame, to: Frame, t: number): Frame {
 
 function nodePoint(node: GraphNode): THREE.Vector3 {
   return new THREE.Vector3(node.x, node.y, node.z ?? 0);
+}
+
+function arcSlot(fromId: string, toId: string): number {
+  let hash = 0;
+  const key = `${fromId}>${toId}`;
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash + key.charCodeAt(i) * (i + 3)) % 7;
+  }
+  return hash - 3;
 }
 
 function EdgeMesh({
@@ -127,16 +136,23 @@ function EdgeMesh({
       return null;
     }
     if (arc) {
+      const slot = arcSlot(from.id, to.id);
       const control = start.clone().add(end).multiplyScalar(0.5);
-      control.z += Math.min(1.8, 0.7 + length * 0.28);
+      const side = end.clone().sub(start);
+      const lateral = new THREE.Vector3(-side.y, side.x, 0);
+      if (lateral.lengthSq() > 1e-6) {
+        lateral.normalize().multiplyScalar(slot * 0.62);
+        control.add(lateral);
+      }
+      control.z += 0.4 + Math.abs(slot) * 0.28;
       const curve = new THREE.QuadraticBezierCurve3(start, control, end);
-      const points = curve.getPoints(24).slice(2, -2);
-      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 18, 0.02, 6, false);
+      const points = curve.getPoints(28).slice(2, -2);
+      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 20, focus ? 0.028 : 0.014, 6, false);
     }
     const mid = start.clone().add(end).multiplyScalar(0.5);
     const quaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
     return { mid, quaternion, length: Math.max(0.05, length - 0.42) };
-  }, [arc, from.x, from.y, from.z, to.x, to.y, to.z]);
+  }, [arc, focus, from.id, from.x, from.y, from.z, to.id, to.x, to.y, to.z]);
 
   if (!geometry) {
     return null;
@@ -147,7 +163,10 @@ function EdgeMesh({
       roughness={0.4}
       metalness={0.05}
       emissive={color}
-      emissiveIntensity={focus ? 0.5 : arc ? 0.22 : 0.05}
+      emissiveIntensity={focus ? 0.55 : arc ? 0.08 : 0.05}
+      transparent={arc && !focus}
+      opacity={arc && !focus ? 0.28 : 1}
+      depthWrite={!arc || focus}
     />
   );
   if (geometry instanceof THREE.TubeGeometry) {
@@ -188,7 +207,7 @@ function NodeMesh({ node }: { node: GraphNode }): ReactElement {
           <meshStandardMaterial color="#f3d48a" emissive="#f3d48a" emissiveIntensity={0.45} roughness={0.35} />
         </mesh>
       ) : null}
-      <sprite position={[0, 0.56, 0]} scale={[1.15, 0.48, 1]}>
+      <sprite position={[0, 0.68, 0.12]} scale={[0.96, 0.44, 1]}>
         <spriteMaterial map={texture} transparent depthWrite={false} opacity={1} />
       </sprite>
     </group>

@@ -101,19 +101,26 @@ export function walkthroughToSvg(data: Walkthrough, stepIndex: number): string {
       const x2 = sx(to.x);
       const y2 = sy(to.y);
       if (edge.kind === "fail") {
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2 - 28;
+        let slot = 0;
+        const key = `${edge.from}>${edge.to}`;
+        for (let i = 0; i < key.length; i++) {
+          slot = (slot + key.charCodeAt(i) * (i + 3)) % 7;
+        }
+        const lane = slot - 3;
+        const mx = (x1 + x2) / 2 + lane * 34;
+        const my = Math.min(y1, y2) - (22 + Math.abs(lane) * 14);
+        const hot = edge.tone === "active" || edge.tone === "written";
         parts.push(
-          `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="2"/>`,
+          `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="${hot ? 3 : 1.4}" opacity="${hot ? 1 : 0.35}"/>`,
         );
       } else {
         parts.push(
           `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="3"/>`,
         );
       }
-      if (edge.label) {
+      if (edge.label && edge.kind !== "fail") {
         parts.push(
-          `<text x="${(sx(from.x) + sx(to.x)) / 2}" y="${(sy(from.y) + sy(to.y)) / 2 - 6}" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="WenQuanYi Micro Hei, sans-serif">${esc(edge.label)}</text>`,
+          `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 8}" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="WenQuanYi Micro Hei, sans-serif">${esc(edge.label)}</text>`,
         );
       }
     }

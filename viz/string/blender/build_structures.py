@@ -35,7 +35,7 @@ def layout_trie(nodes: list[tuple[str, str | None]]) -> dict[str, tuple[float, f
         children.setdefault(parent, []).append(node_id)
     depth: dict[str, int] = {}
     x_of: dict[str, float] = {}
-    gap = 1.7
+    gap = 2.25
     cursor = 0
 
     def walk(node_id: str, level: int) -> None:
@@ -55,13 +55,13 @@ def layout_trie(nodes: list[tuple[str, str | None]]) -> dict[str, tuple[float, f
     placed = list(x_of.values())
     mid = 0.0 if not placed else (min(placed) + max(placed)) / 2
     return {
-        node_id: ((x_of.get(node_id, 0.0) - mid), 2.2 - depth.get(node_id, 0) * 1.4, 0.0)
+        node_id: ((x_of.get(node_id, 0.0) - mid), 2.2 - depth.get(node_id, 0) * 1.62, 0.0)
         for node_id, _parent in nodes
     }
 
 
 def sam_position(node_id: int, length: int) -> tuple[float, float, float]:
-    return ((node_id - 3.5) * 1.65, length * 1.28, 0.0)
+    return ((node_id - 3.5) * 2.15, length * 1.5, 0.0)
 
 
 def material(name: str, color: tuple[float, float, float, float]) -> bpy.types.Material:

@@ -17,7 +17,7 @@ export function layoutTrie(nodes: { id: string; parent: string | null }[]): Reco
   }
   const depth = new Map<string, number>();
   const xOf = new Map<string, number>();
-  const gap = 1.7;
+  const gap = 2.25;
   let cursor = 0;
   const walk = (id: string, level: number): void => {
     depth.set(id, level);
@@ -44,7 +44,7 @@ export function layoutTrie(nodes: { id: string; parent: string | null }[]): Reco
     const level = depth.get(node.id) ?? 0;
     pos[node.id] = {
       x: (xOf.get(node.id) ?? 0) - mid,
-      y: 2.2 - level * 1.4,
+      y: 2.2 - level * 1.62,
       z: 0,
     };
   }

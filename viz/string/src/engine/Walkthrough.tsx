@@ -14,7 +14,31 @@ import {
   TONE_COLOR,
 } from "./theme";
 import { FRAMES_PER_STEP } from "./timing";
-import type { Ribbon, TableView, Tone, Walkthrough } from "./types";
+import type { GraphView, Ribbon, TableView, Tone, Walkthrough } from "./types";
+
+function fitGraphCanvas(graph: GraphView | undefined, withTable: boolean): { width: number; height: number } {
+  if (withTable) {
+    return { width: 500, height: 390 };
+  }
+  const height = 420;
+  if (!graph || graph.nodes.length === 0) {
+    return { width: 860, height };
+  }
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const node of graph.nodes) {
+    minX = Math.min(minX, node.x);
+    maxX = Math.max(maxX, node.x);
+    minY = Math.min(minY, node.y);
+    maxY = Math.max(maxY, node.y);
+  }
+  const spanX = Math.max(maxX - minX, 1) + 1.2;
+  const spanY = Math.max(maxY - minY, 1) + 1.5;
+  const width = Math.round(Math.min(1100, Math.max(680, height * (spanX / spanY))));
+  return { width, height };
+}
 
 function cellShadow(tone: Tone, enter: number): string {
   if (!isFocusTone(tone)) {
@@ -140,8 +164,9 @@ export function WalkthroughView({ data }: { data: Walkthrough }): ReactElement {
   );
   const hasGraph = step.graph?.mode === "3d";
   const previousGraph = data.steps[stepIndex - 1]?.graph;
-  const canvasWidth = step.table ? 500 : 1080;
-  const canvasHeight = step.table ? 390 : 420;
+  const fitted = fitGraphCanvas(step.graph, Boolean(step.table));
+  const canvasWidth = fitted.width;
+  const canvasHeight = fitted.height;
 
   return (
     <AbsoluteFill style={{ background: PAGE_BG, color: INK, fontFamily: FONT }}>
