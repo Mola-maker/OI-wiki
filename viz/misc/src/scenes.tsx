@@ -228,22 +228,40 @@ export const Majority: React.FC = () => (
   />
 );
 
-function EnergyChart({ x, trial }: { x: number; trial: number | null }) {
+function EnergyChart({ x, trial, local }: { x: number; trial: number | null; local: number }) {
   const max = Math.max(...ENERGY);
+  const col = 72;
+  const shift = (4.5 - x) * col;
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "flex-end", height: 280 }}>
-      {ENERGY.map((value, i) => (
-        <div key={i} style={{ width: 48, textAlign: "center" }}>
-          <div
-            style={{
-              height: 220 * (value / max),
-              background: i === x ? C.green : i === trial ? C.gold : "#7eb6ff",
-              borderRadius: 8,
-            }}
-          />
-          <div style={{ marginTop: 6 }}>{i}</div>
-        </div>
-      ))}
+    <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: 12,
+          alignItems: "flex-end",
+          height: 340,
+          transform: `translateX(${shift}px) scale(1.28)`,
+          transformOrigin: "center bottom",
+        }}
+      >
+        {ENERGY.map((value, i) => {
+          const hot = i === x;
+          const looking = trial !== null && i === trial;
+          const near = Math.abs(i - x) <= 1 || looking;
+          return (
+            <div key={i} style={{ width: 60, textAlign: "center", opacity: layer(hot || near, local) }}>
+              <div
+                style={{
+                  height: 300 * (value / max),
+                  background: hot ? C.green : looking ? C.gold : "#7eb6ff",
+                  borderRadius: 8,
+                }}
+              />
+              <div style={{ marginTop: 6 }}>{i}</div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -253,9 +271,9 @@ export const HillClimbing: React.FC = () => (
     kicker="杂项 · 爬山"
     title="只接受更优的邻居"
     steps={HILL}
-    render={(s) => (
+    render={(s, local) => (
       <Columns>
-        <EnergyChart x={s.x} trial={s.trial} />
+        <EnergyChart x={s.x} trial={s.trial} local={local} />
         <Panel>
           <div>当前位置 x = {s.x}</div>
           <div style={{ marginTop: 8 }}>能量 {ENERGY[s.x]}</div>
@@ -272,9 +290,9 @@ export const SimulatedAnnealing: React.FC = () => (
     kicker="杂项 · 模拟退火"
     title="按温度接受更差的跳动"
     steps={ANNEAL.steps}
-    render={(s) => (
+    render={(s, local) => (
       <Columns>
-        <EnergyChart x={s.x} trial={s.accept ? null : s.trial} />
+        <EnergyChart x={s.x} trial={s.accept ? null : s.trial} local={local} />
         <Panel>
           <div>温度 T = {s.temp.toFixed(2)}</div>
           <div style={{ marginTop: 8 }}>试探 x = {s.trial}</div>

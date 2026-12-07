@@ -301,20 +301,29 @@ export const Pascal: React.FC = () => (
     kicker="组合 · 组合数"
     title="杨辉三角"
     steps={PASCAL}
-    render={(s) => (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-        {s.rows.map((row, i) => (
-          <div key={i} style={{ display: "flex", gap: 8 }}>
-            {row.map((value, j) => {
-              const hot = s.hi && s.hi[0] === i && s.hi[1] === j;
-              const parent = s.parents.some(([a, b]) => a === i && b === j);
-              const bg = hot ? C.gold : parent ? C.green : "#d5dde8";
-              return <div key={j}>{cell(bg, value, 52)}</div>;
+    render={(s, local) => {
+      const focusRow = s.hi ? s.hi[0] : s.rows.length - 1;
+      return (
+        <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, transform: "scale(1.28)", transformOrigin: "center center" }}>
+            {s.rows.map((row, i) => {
+              const near = Math.abs(i - focusRow) <= (s.hi ? 1 : 0);
+              return (
+                <div key={i} style={{ display: "flex", gap: 8, opacity: layer(near, local) }}>
+                  {row.map((value, j) => {
+                    const hot = Boolean(s.hi && s.hi[0] === i && s.hi[1] === j);
+                    const parent = s.parents.some(([a, b]) => a === i && b === j);
+                    const bg = hot ? C.gold : parent ? C.green : "#d5dde8";
+                    const size = i === focusRow ? 68 : 46;
+                    return <div key={j}>{cell(bg, value, size, 1, hot || parent)}</div>;
+                  })}
+                </div>
+              );
             })}
           </div>
-        ))}
-      </div>
-    )}
+        </div>
+      );
+    }}
   />
 );
 
@@ -373,16 +382,32 @@ export const GrayCode: React.FC = () => (
     kicker="进制 · 格雷码"
     title="镜像构造"
     steps={GRAY}
-    render={(s) => (
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-        {s.rows.map((row, i) => (
-          <div key={`${row}-${i}`} style={{ textAlign: "center" }}>
-            {cell(s.fresh[i] ? C.gold : "#d5dde8", row, 78)}
-            <div style={{ color: C.muted, marginTop: 6 }}>{i}</div>
+    render={(s, local) => {
+      const fresh = s.rows.map((row, i) => ({ row, i, fresh: s.fresh[i] })).filter((item) => item.fresh);
+      const kept = s.rows.map((row, i) => ({ row, i, fresh: s.fresh[i] })).filter((item) => !item.fresh);
+      const zoom = fresh.length > 0;
+      return (
+        <div style={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22, overflow: "hidden" }}>
+          {zoom ? (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", maxWidth: 920, opacity: 0.32 }}>
+              {kept.map((item) => (
+                <div key={`k-${item.i}`} style={{ textAlign: "center" }}>
+                  {cell("#d5dde8", item.row, 44)}
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center", transform: zoom ? "scale(1.18)" : "scale(1.45)" }}>
+            {(zoom ? fresh : s.rows.map((row, i) => ({ row, i, fresh: false }))).map((item) => (
+              <div key={`f-${item.i}`} style={{ textAlign: "center", opacity: layer(true, local) }}>
+                {cell(zoom ? C.gold : "#d5dde8", item.row, zoom ? 86 : 96, 1, zoom)}
+                <div style={{ color: C.muted, marginTop: 6 }}>{item.i}</div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-    )}
+        </div>
+      );
+    }}
   />
 );
 
@@ -397,37 +422,43 @@ export const Fft: React.FC = () => (
     kicker="多项式 · FFT"
     title="分治与蝶形运算"
     steps={FFT}
-    render={(s, local) => (
-      <div style={{ height: "100%", display: "flex", alignItems: "center" }}>
-        <div style={{ position: "relative" }}>
-          <div style={{ display: "flex", gap: 12 }}>
-            {s.values.map((v, i) => {
-              const hot = Boolean(s.active && (s.active[0] === i || s.active[1] === i));
-              return (
-                <div key={i} style={{ width: 118, textAlign: "center" }}>
-                  <div style={{ color: C.muted, marginBottom: 8, opacity: s.active ? layer(hot, local) : 1 }}>{s.labels[i]}</div>
-                  {cell(hot ? C.gold : "#d5dde8", fmt(v), 72, s.active ? layer(hot, local) : 1, hot)}
-                </div>
-              );
-            })}
+    render={(s, local) => {
+      const col = 104;
+      const focus = s.active ? (s.active[0] + s.active[1]) / 2 : (s.values.length - 1) / 2;
+      const shift = ((s.values.length - 1) / 2 - focus) * col;
+      const scale = s.active ? 1.62 : 1.22;
+      return (
+        <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+          <div style={{ position: "relative", transform: `translateX(${shift}px) scale(${scale})`, transformOrigin: "center center" }}>
+            <div style={{ display: "flex", gap: 8 }}>
+              {s.values.map((v, i) => {
+                const hot = Boolean(s.active && (s.active[0] === i || s.active[1] === i));
+                return (
+                  <div key={i} style={{ width: 96, textAlign: "center" }}>
+                    <div style={{ color: C.muted, marginBottom: 8, opacity: s.active ? layer(hot, local) : 1 }}>{s.labels[i]}</div>
+                    {cell(hot ? C.gold : "#d5dde8", fmt(v), 84, s.active ? layer(hot, local) : 1, hot)}
+                  </div>
+                );
+              })}
+            </div>
+            {s.active ? (
+              <div
+                style={{
+                  position: "absolute",
+                  top: 118,
+                  left: Math.min(s.active[0], s.active[1]) * col + 48,
+                  width: Math.abs(s.active[1] - s.active[0]) * col,
+                  height: 4,
+                  borderRadius: 2,
+                  background: C.gold,
+                  opacity: layer(true, local),
+                }}
+              />
+            ) : null}
           </div>
-          {s.active ? (
-            <div
-              style={{
-                position: "absolute",
-                top: 108,
-                left: Math.min(s.active[0], s.active[1]) * 130 + 59,
-                width: Math.abs(s.active[1] - s.active[0]) * 130,
-                height: 3,
-                borderRadius: 2,
-                background: C.gold,
-                opacity: layer(true, local),
-              }}
-            />
-          ) : null}
         </div>
-      </div>
-    )}
+      );
+    }}
   />
 );
 
@@ -461,20 +492,25 @@ export const Nim: React.FC = () => (
     kicker="博弈论 · Nim"
     title="Nim 和"
     steps={NIM}
-    render={(s) => (
+    render={(s, local, index) => {
+      const focusPile = index >= 2 || s.moved ? 0 : -1;
+      return (
       <Columns>
-        <div style={{ display: "flex", gap: 36, alignItems: "flex-end", height: "100%" }}>
-          {s.piles.map((pile, i) => (
-            <div key={i} style={{ textAlign: "center" }}>
-              <div style={{ display: "flex", flexDirection: "column-reverse", gap: 6, minHeight: 220 }}>
+        <div style={{ display: "flex", gap: 42, alignItems: "flex-end", height: "100%", justifyContent: "center", paddingBottom: 12 }}>
+          {s.piles.map((pile, i) => {
+            const hot = focusPile < 0 || i === focusPile;
+            return (
+            <div key={i} style={{ textAlign: "center", opacity: layer(hot, local) }}>
+              <div style={{ display: "flex", flexDirection: "column-reverse", gap: 8 }}>
                 {Array.from({ length: pile }, (_, k) => (
-                  <div key={k} style={{ width: 46, height: 28, borderRadius: 8, background: s.moved && i === 0 ? C.green : C.gold }} />
+                  <div key={k} style={{ width: hot ? 64 : 36, height: hot ? 32 : 20, borderRadius: 8, background: s.moved && i === 0 ? C.green : C.gold }} />
                 ))}
               </div>
-              <div style={{ marginTop: 8 }}>{pile} 枚</div>
-              <div style={{ color: C.muted }}>{s.bits[i]}</div>
+              <div style={{ marginTop: 10, fontSize: hot ? 20 : 15 }}>{pile} 枚</div>
+              <div style={{ color: C.muted, fontSize: hot ? 18 : 14 }}>{s.bits[i]}</div>
             </div>
-          ))}
+            );
+          })}
         </div>
         <Panel>
           <div style={{ fontSize: 28 }}>异或 = {s.xor}</div>
@@ -482,6 +518,7 @@ export const Nim: React.FC = () => (
           <div style={{ marginTop: 16, color: C.muted }}>二进制从低到高排了三位。把第一堆从 2 改成 1 之后，三堆的 Nim 和变成 0。</div>
         </Panel>
       </Columns>
-    )}
+      );
+    }}
   />
 );

@@ -289,25 +289,32 @@ export const HalfPlane: React.FC = () => (
         460,
         0.86,
       );
-      const extend = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+      const draw = (a: { x: number; y: number }, b: { x: number; y: number }, span: number) => {
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        return { x1: a.x - dx * 0.12, y1: a.y - dy * 0.12, x2: b.x + dx * 0.12, y2: b.y + dy * 0.12 };
+        const len = Math.hypot(dx, dy) || 1;
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const ux = (dx / len) * span;
+        const uy = (dy / len) * span;
+        return { x1: mx - ux, y1: my - uy, x2: mx + ux, y2: my + uy };
       };
       return (
         <Columns>
           <Stage2D cx={view.cx} cy={view.cy} zoom={view.zoom}>
-            {s.polygon.length >= 3 ? <Fill pts={s.polygon} color={C.green} opacity={0.35} /> : null}
+            {s.polygon.length >= 3 ? <Fill pts={s.polygon} color={C.green} opacity={0.4} /> : null}
             {s.lines.map((line) => {
-              const e = extend(line.a, line.b);
               const hot = line.name === s.current;
+              const queued = s.queue.some((q) => q.name === line.name);
+              const len = Math.hypot(line.b.x - line.a.x, line.b.y - line.a.y);
+              const e = hot ? draw(line.a, line.b, len / 2 + 0.28) : draw(line.a, line.b, 0.42);
               return (
                 <Rod
                   key={line.name}
                   {...e}
-                  color={hot ? C.gold : "#9aa8ba"}
-                  r={hot ? 0.055 : 0.028}
-                  opacity={s.current ? layer(hot, local) : 0.85}
+                  color={hot ? C.gold : "#6a7888"}
+                  r={hot ? 0.06 : 0.014}
+                  opacity={hot ? layer(true, local) : queued ? 0.2 : 0.1}
                 />
               );
             })}
