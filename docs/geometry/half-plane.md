@@ -137,6 +137,9 @@ C 语言有一个库函数叫做 `atan2(double y,double x)`，可以返回 $\the
     // 这里不能在t里面++r需要注意一下……
     ```
 
+??? note "过程可视化"
+    单调队列维护左侧半平面的过程见 `viz/geometry` 合成 **HalfPlane**．例子是正方形的四条边再加一条切割线．极角排序后，交点若落在新向量右侧，就先弹出队尾再弹出队首．
+
 ## 练习
 
 [POJ 2451 Uyuw's Concert](http://poj.org/problem?id=2451) 注意边界

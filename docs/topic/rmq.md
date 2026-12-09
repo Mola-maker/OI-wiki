@@ -66,6 +66,9 @@ Four russian 是一个由四位俄罗斯籍的计算机科学家提出来的基�
     
     以上做法参考了 [P3793 由乃救爷爷](https://www.luogu.com.cn/problem/P3793) 中的题解．
 
+??? note "过程可视化"
+    分块之后怎么回答一次询问，见 `viz/topic` 合成 **FourRussian**．先在 `viz/topic` 执行 `npm install`，再 `npm run studio` 或 `npm run preview`．数组长度 $12$，块长 $S=3$．询问下标 $[1,10]$ 被拆成左块后缀、中间整块和右块前缀，三段最小值再取最小．
+
 ## 加减 1RMQ
 
 若序列满足相邻两元素相差为 1，在这个序列上做 RMQ 可以成为加减 1RMQ，根究这个特性可以改进 Four Russian 算法，做到 $O(n) \sim O(1)$ 的时间复杂度，$O(n)$ 的空间复杂度．

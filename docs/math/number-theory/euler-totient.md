@@ -59,6 +59,10 @@ author: iamtwz, Chrogeek, Enter-tainer, StudyingFather, aofall, CCXXXI, Coelacan
 
 如果只要求一个数的欧拉函数值，那么直接根据定义，在质因数分解的同时求就好了．这个过程可以用 [Pollard Rho](./pollard-rho.md) 算法优化．
 
+??? note "过程可视化"
+    单个数的试除过程见 `viz/math` 的合成 **EulerPhi**，例子是 $\varphi(12)$．每找到质因子 $p$ 就做 $\mathrm{ans}\leftarrow \mathrm{ans}/p\times(p-1)$，并把 $p$ 的幂除尽．
+
+
 ???+ note "参考实现"
     === "C++"
         ```cpp

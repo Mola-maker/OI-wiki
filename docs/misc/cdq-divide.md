@@ -73,6 +73,9 @@ CDQ 分治解决这类问题的算法流程如下：
     --8<-- "docs/misc/code/cdq-divide/cdq-divide_2.cpp"
     ```
 
+??? note "过程可视化"
+    三维偏序里处理第二类点对的一轮见 `viz/misc` 合成 **CDQ**．四个点已经按 $a$ 排序，中点切开后左右再按 $b$ 排序，树状数组按 $c$ 做前缀和．这一层跨中点的点对有 $3$ 个．
+
 ## CDQ 分治优化 1D/1D 动态规划的转移
 
 相关内容：[CDQ 分治优化 DP](../dp/opt/dp-opt.md#cdq-分治优化-dp)

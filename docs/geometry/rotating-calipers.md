@@ -85,6 +85,9 @@
                 mx = max(mx, max(dis(sta[i + 1], sta[j]), dis(sta[i], sta[j])))
         ```
 
+??? note "过程可视化"
+    直径这一段的对踵点可以在 `viz/geometry` 合成 **RotatingCalipers** 里看．凸包来自上一页的 Andrew 结果．枚举每条边时，用叉积绝对值比较同底三角形的面积，只把 $j$ 往前转，并维护端点到对踵点的最远距离．
+
 ## 求最小矩形覆盖
 
 [Luogu P3187 最小矩形覆盖](https://www.luogu.com.cn/problem/P3187)
