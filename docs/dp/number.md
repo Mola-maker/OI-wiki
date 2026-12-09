@@ -143,6 +143,9 @@
 
 ## 例题二
 
+??? note "过程可视化"
+    `viz/dp` 的 `DigitNo62Pre` 按本页参考代码的 `pre()` 填写 `dp[i][0..2]`，`DigitNo62Cal` 按 `cal()` 从高位到低位扫描 62．在该目录执行 `npm install`，再执行 `npm run studio`．
+
 ???+ note "例 2 [HDU 2089 不要 62](https://acm.hdu.edu.cn/showproblem.php?pid=2089)"
     题面大意：统计一个区间内数位上不能有 4 也不能有连续的 62 的数有多少．
 

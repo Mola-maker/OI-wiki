@@ -8,6 +8,9 @@ AC 自动机本质上是 Trie 上的自动机．
 
 在阅读本文之前，请先阅读 [KMP](./kmp.md) 和 [Trie](./trie.md)．
 
+??? note "过程可视化"
+    `viz/string` 的 `AcBuild` 对模式串 `i`、`he`、`his`、`she`、`hers` 按参考代码 `build()` 求 fail 指针，`AcQuery` 在文本 `ushersheishis` 上按 `query()` 统计．三维画面用 Three.js 绘制．在该目录执行 `npm install`，再执行 `npm run studio`．
+
 ## 解释
 
 简单来说，建立一个 AC 自动机有两个步骤：

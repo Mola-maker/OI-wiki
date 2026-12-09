@@ -79,6 +79,9 @@ SAM 最简单、也最重要的性质是，它包含关于字符串 $s$ 的所�
 
 ## 线性复杂度的构造算法
 
+??? note "过程可视化"
+    `viz/string` 的 `SamBuild` 按本页 `sam_extend` 在线构造 `abcbc` 的后缀自动机，并用 Three.js 画出转移和后缀链接．在该目录执行 `npm install`，再执行 `npm run studio`．
+
 在我们描述线性时间内构造 SAM 的算法之前，我们需要引入两个对理解构造过程非常重要的概念，并对其性质进行简单证明．其中，结束位置 $\operatorname{endpos}$ 定义了 SAM 中的结点（亦即指出了结点可以合并的充要条件），而后缀链接 $\operatorname{link}$ 不过是 AC 自动机中的 [失配指针](./ac-automaton.md#失配指针) 在 SAM 中的自然对应．
 
 ### 结束位置 `endpos`

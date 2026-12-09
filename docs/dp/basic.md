@@ -4,6 +4,9 @@ author: Ir1d, CBW2007, ChungZH, xhn16729, Xeonacid, tptpp, hsfzLZH1, ouuan, Marc
 
 本部分的其他页面，将介绍各种类型问题中动态规划模型的建立方法，以及一些动态规划的优化技巧．
 
+??? note "过程可视化"
+    `viz/dp` 用 Remotion 按本页的做法逐步播放．演示名称是 `Triangle`、`Lcs`、`LisN2`、`LisNlogn`．在该目录执行 `npm install`，再执行 `npm run studio`．静态预览在 `viz/dp/previews/`．
+
 ## 引入
 
 ???+ note "[\[IOI1994\] 数字三角形](https://www.luogu.com.cn/problem/P1216)"

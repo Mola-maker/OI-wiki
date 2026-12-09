@@ -1,0 +1,30 @@
+{
+  "name": "@oi-wiki-viz/string",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Remotion walkthroughs for OI Wiki string pages.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "check": "tsx src/self-check.ts",
+    "previews": "tsx src/write-previews.ts",
+    "stills": "tsx src/render-stills.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "8.17.14",
+    "@remotion/cli": "4.0.548",
+    "@remotion/three": "4.0.548",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.548",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@types/three": "0.170.0",
+    "tsx": "4.19.3",
+    "typescript": "5.7.3"
+  }
+}
