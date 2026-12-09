@@ -20,6 +20,11 @@
 
 为保证排序的稳定性，前段首元素小于或等于后段首元素时（`a[i] <= b[j]`）而非小于时（`a[i] < b[j]`）就要作为最小值放入 `c[k]`．
 
+???+ note "过程可视化"
+    `TwoPointerMerge` 只演示这一节的双指针合并．`MergeSort` 是后面的递归实现，`MergeSortIterative` 是倍增实现，`DivideConquer` 用同一套递归强调分解、解决、合并．
+
+    ![归并排序演练的一帧](./images/viz-merge-sort.png)
+
 #### 实现
 
 === "C/C++"

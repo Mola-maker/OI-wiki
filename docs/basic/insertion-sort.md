@@ -8,6 +8,11 @@
 
 ![insertion sort animate example](images/insertion-sort-animate.svg)
 
+???+ note "过程可视化"
+    Remotion 合成 `InsertionSort` 演示 `key` 的后移．相等元素不会被越过．
+
+    ![插入排序演练的一帧](./images/viz-insertion-sort.png)
+
 ## 性质
 
 ### 稳定性

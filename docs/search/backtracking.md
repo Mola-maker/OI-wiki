@@ -16,6 +16,11 @@
 
 4.  达到目标条件，输出结果．
 
+???+ note "过程可视化"
+    Remotion 合成 `BacktrackingQueens` 使用下文跳棋题的列、对角线标记．为了把整棵搜索树放进画面，棋盘取 $n=4$，放置规则与参考代码相同．
+
+    ![回溯放置演练的一帧](./images/viz-backtracking.png)
+
 ## 例题
 
 ???+ example "[USACO 1.5.4 Checker Challenge](https://www.luogu.com.cn/problem/P1219)"

@@ -56,6 +56,9 @@ RMQ 是 Range Maximum/Minimum Query 的缩写，表示区间最大（最小）�
     
     这题的 $m\leq 10^{18}$，虽然看似恐怖，但是实际上只需要预处理第 $0$ 至 $59$ 层，就可以轻松解决，比起暴力枚举快了很多．用行话讲，这个做法的 [时间复杂度](./complexity.md) 是预处理 $\Theta(n\log m)$，查询每次 $\Theta(\log m)$．
 
+???+ note "过程可视化"
+    Remotion 合成 `BinaryLifting` 用一个长度为 5 的环演示 `go` 与左闭右开的 `sum`，再按参考代码把跳跃次数拆成 2 的幂．
+
 ??? note "参考代码"
     ```cpp
     --8<-- "docs/basic/code/binary-lifting/binary-lifting_1.cpp"
