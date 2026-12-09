@@ -260,6 +260,21 @@ author: 2323122, aofall, AtomAlpaca, Bocity, CoelacanthusHex, countercurrent-tim
     }
     ```
 
+## 过程动画
+
+合成 `DsBst` 按上文插入 5、3、8、1、4、7，再搜索 4、沿左链取最小值，并对已经存在的 4 做 `count++`．中序结果是有序的．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开 `DsBst`．
+
+![插入若干键之后的二叉搜索树](./images/viz/DsBst.png)
+
 ## 平衡树简介
 
 使用搜索树的目的之一是缩短插入、删除、修改和查找（插入、删除、修改都包括查找操作）节点的时间．

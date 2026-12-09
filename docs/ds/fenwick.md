@@ -365,6 +365,21 @@ $c$ 数组就是用来储存原始数组 $a$ 某段区间的和的，也就是�
 -   对于区间查询操作：整个 $x \gets x - \operatorname{lowbit}(x)$ 的迭代过程，可看做将 $x$ 二进制中的所有 $1$，从低位到高位逐渐改成 $0$ 的过程，拆分出的区间数等于 $x$ 二进制中 $1$ 的数量（即 $\operatorname{popcount}(x)$）．因此，单次查询时间复杂度是 $\Theta(\log n)$；
 -   对于单点修改操作：跳父亲时，访问到的高度一直严格增加，且始终有 $x \le n$．由于点 $x$ 的高度是 $\log_2\operatorname{lowbit}(x)$，所以跳到的高度不会超过 $\log_2n$，所以访问到的 $c$ 的数量是 $\log n$ 级别．因此，单次单点修改复杂度是 $\Theta(\log n)$．
 
+## 过程动画
+
+合成 `DsFenwick` 先按单点加建成 `a = (5, 1, 4)`，再在 `n = 8`、`a[i] = i` 上演示 `getsum(7)`、`getsum(7) - getsum(3)` 和 `add(3, 2)`．`lowbit` 与跳转和上文的循环一致．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开 `DsFenwick`．
+
+![前缀 7 拆成 c[7]、c[6]、c[4]](./images/viz/DsFenwick.png)
+
 ## 区间加区间和
 
 前置知识：[前缀和 & 差分](../basic/prefix-sum.md)．

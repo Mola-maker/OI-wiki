@@ -276,6 +276,21 @@
             p = p.right
         ```
 
+## 过程动画
+
+合成 `DsLinkedList` 按上文播放单向链表的插入和删除：先 `node->next = p->next`，再 `p->next = node`；删除时用后继覆盖 `p`，再摘掉原来的后继．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开 `DsLinkedList`．
+
+![先把新结点指向原来的后继，再改 p 的 next](./images/viz/DsLinkedList.png)
+
 ## 技巧
 
 ### 异或链表

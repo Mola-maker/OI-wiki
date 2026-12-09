@@ -63,6 +63,21 @@ ST 表基于 [倍增](../basic/binary-lifting.md) 思想，可以做到 $\Theta(
         --8<-- "docs/ds/code/sparse-table/sparse-table_1.py"
         ```
 
+## 过程动画
+
+合成 `DsSparseTable` 用 `a = [5, 2, 8, 3, 9, 1, 6, 4]`（下标从 1 开始）演示 `f(i,0) = a[i]`、倍增转移，以及对 `[2, 7]` 取 `s = floor(log2(6))` 的两段覆盖．
+
+??? note "本地预览"
+    ```bash
+    cd viz/ds
+    yarn install
+    yarn preview
+    ```
+    
+    打开 `DsSparseTable`．
+
+![询问 [2,7]：两段 [2,5] 与 [4,7] 重叠，答案是 9](./images/viz/DsSparseTable.png)
+
 ## 注意点
 
 1.  输入输出数据一般很多，建议开启输入输出优化．
