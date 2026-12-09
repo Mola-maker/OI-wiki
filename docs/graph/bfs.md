@@ -13,6 +13,9 @@ BFS 全称是 [Breadth First Search](https://en.wikipedia.org/wiki/Breadth-first
 
 算法过程可以看做是图上火苗传播的过程：最开始只有起点着火了，在每一时刻，有火的节点都向它相邻的所有节点传播火苗．
 
+??? note "过程可视化"
+    队列实现（入队时标记，记录 `d` 与 `p`）的逐步演示见 [过程可视化](./process-viz.md#bfs)．
+
 ## 实现
 
 下文中 C++ 与 Python 的代码实现是基于链式前向星的存图方式，其实现可参考 [图的存储](./save.md) 页面．

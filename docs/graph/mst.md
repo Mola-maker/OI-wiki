@@ -11,6 +11,9 @@ author: Chrogeek, Enter-tainer, HeRaNO, Ir1d, Marcythm, ShadowsEpic, StudyingFat
 
 注意：只有连通图才有生成树，而对于非连通图，只存在生成森林．
 
+??? note "过程可视化"
+    同一张带权图上的 [Kruskal](./process-viz.md#kruskal) 与 [Prim](./process-viz.md#prim)．
+
 ## Kruskal 算法
 
 Kruskal 算法是一种常见并且好写的最小生成树算法，由 Kruskal 发明．该算法的基本思想是从小到大加入边，是个贪心算法．
